@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS with Claude + VS Code</title>
+  <style>
+    :root {
+      --primary: #D97706;
+      --primary-light: #FEF3C7;
+      --primary-dark: #92400E;
+      --accent: #1E40AF;
+      --accent-light: #EFF6FF;
+      --text: #1F2937;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #F8FAFC;
+      --white: #FFFFFF;
+      --green: #065F46;
+      --green-light: #ECFDF5;
+      --purple: #4C1D95;
+      --purple-light: #F5F3FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(140deg, #0C0F1A 0%, #1E1B4B 40%, #1a3a5c 100%);
+      color: white;
+      padding: 80px 24px 64px;
+      text-align: center;
+    }
+    .hero .eyebrow {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 3.5px;
+      text-transform: uppercase; color: #93C5FD; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 54px); font-weight: 700;
+      line-height: 1.12; margin-bottom: 20px;
+      max-width: 800px; margin-left: auto; margin-right: auto;
+    }
+    .hero h1 span { color: #FCD34D; }
+    .hero .subtitle {
+      font-size: 18px; max-width: 580px; margin: 0 auto 32px;
+      color: #C7D2FE; line-height: 1.65; font-style: italic;
+    }
+    .hero .tags {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px;
+    }
+    .hero .tag {
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.18);
+      color: #E0E7FF; padding: 5px 14px; border-radius: 999px;
+      font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px;
+    }
+    .hero .meta {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px; color: #818CF8; margin-top: 8px;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── SECTIONS ── */
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+    strong { font-weight: 700; }
+
+    /* ── BIG PROMPT CONTAINER ── */
+    .big-prompt-wrap {
+      border: 2px solid #1E40AF;
+      border-radius: 16px; overflow: hidden; margin: 32px 0;
+      box-shadow: 0 8px 32px rgba(30,64,175,0.12);
+    }
+    .big-prompt-header {
+      background: #1E40AF; color: white;
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .big-prompt-header .badge {
+      background: rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 3px 12px; font-size: 11px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    .big-prompt-header .title {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px; font-weight: 700;
+    }
+    .big-prompt-body {
+      background: #0F172A; color: #CBD5E1;
+      padding: 28px 28px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13.5px; line-height: 1.85;
+      white-space: pre-wrap; word-break: break-word;
+      position: relative;
+    }
+    .big-prompt-body .c { color: #475569; } /* comment */
+    .big-prompt-body .h { color: #FCD34D; } /* highlight/heading */
+    .big-prompt-body .v { color: #86EFAC; } /* value/green */
+    .big-prompt-body .k { color: #93C5FD; } /* key/blue */
+    .big-prompt-body .p { color: #F9A8D4; } /* placeholder */
+    .copy-hint {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 12px; color: #64748B;
+      background: #0F172A;
+      padding: 12px 24px 20px;
+      border-top: 1px solid #1E293B;
+    }
+
+    /* ── STEP HEADER ── */
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 20px; font-weight: 800; flex-shrink: 0; color: white;
+    }
+    .sn-1 { background: #4338CA; }
+    .sn-2 { background: #D97706; }
+    .sn-3 { background: #059669; }
+    .sn-4 { background: #1E40AF; }
+
+    /* ── CALLOUTS ── */
+    .callout {
+      border-radius: 12px; padding: 20px 24px; margin: 24px 0;
+      font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65;
+    }
+    .callout .clabel { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .callout-amber { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .callout-blue { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .callout-green { background: var(--green-light); border-left: 4px solid #10B981; }
+    .callout-purple { background: var(--purple-light); border-left: 4px solid #7C3AED; }
+
+    /* ── FOLDER DIAGRAM ── */
+    .folder-block {
+      background: #1E293B; color: #CBD5E1; border-radius: 10px;
+      padding: 20px 24px; margin: 20px 0;
+      font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 2;
+    }
+    .folder-block .fd { color: #60A5FA; }
+    .folder-block .fi { color: #86EFAC; }
+    .folder-block .fc { color: #475569; }
+
+    /* ── CONCEPT CARDS ── */
+    .concept-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .concept-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .concept-card .ce { font-size: 26px; margin-bottom: 8px; }
+    .concept-card h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .concept-card p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--text-muted); font-size: 18px; top: 7px; }
+
+    /* ── TIP ROW ── */
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    /* ── WHAT HAPPENS TIMELINE ── */
+    .timeline { margin: 24px 0; }
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .tl-content { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tl-content strong { display: block; margin-bottom: 3px; }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+    .insight-box p { font-size: 16px; line-height: 1.7; margin-bottom: 10px; }
+    .insight-box p:last-child { margin-bottom: 0; }
+    .insight-box strong { color: #FCD34D; }
+
+    /* ── DIVIDER ── */
+    .divider { display: flex; align-items: center; gap: 12px; margin: 40px 0 32px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: var(--text-muted); letter-spacing: 2.5px; text-transform: uppercase; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── TOC ── */
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── PROMPT CARD ── */
+    .prompt-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+    .prompt-card-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .prompt-card-text { font-family: 'Courier New', Courier, monospace; font-size: 13px; color: var(--text); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .prompt-card-use { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 10px; font-style: italic; }
+
+    /* ── TOOL CHOICE CARDS ── */
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0; }
+    .tool-card { border: 2px solid var(--border); border-radius: 12px; padding: 20px; background: white; }
+    .tool-card.recommended { border-color: var(--accent); }
+    .tool-card .tc-badge { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .tool-card h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .tool-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; }
+    th { background: var(--text); color: white; padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+    tr:nth-child(even) td { background: #F9FAFB; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── FOOTER ── */
+    footer { background: #111827; color: #9CA3AF; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #60A5FA; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 20px 48px; }
+      section { padding: 40px 0; }
+      h2 { font-size: 22px; }
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Claude + VS Code</div>
+  <h1>Your Career, <span>Run Like a Product</span></h1>
+  <p class="subtitle">Two prompts. Claude builds everything. You just bring your resume and a job link.</p>
+  <div class="tags">
+    <span class="tag">Claude creates all your files</span>
+    <span class="tag">Resume → knowledge base in minutes</span>
+    <span class="tag">Job link → interview prep doc</span>
+    <span class="tag">No coding needed</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors · Anyone who interviews</div>
+</div>
+
+<!-- ══════════ CONTAINER ══════════ -->
+<div class="container">
+
+  <div class="toc">
+    <h4>What's in this guide</h4>
+    <ol>
+      <li><a href="#why">Why this works</a></li>
+      <li><a href="#setup">5-minute setup: VS Code + Claude Code</a></li>
+      <li><a href="#prompt1">Prompt 1 — Build your Career OS (Claude does the work)</a></li>
+      <li><a href="#prompt2">Prompt 2 — Interview prep from a job link</a></li>
+      <li><a href="#concepts">What Claude is doing under the hood</a></li>
+      <li><a href="#maintenance">Keeping it current (15 min/week)</a></li>
+      <li><a href="#moreprompts">More prompts to use anytime</a></li>
+    </ol>
+  </div>
+
+<!-- ──────── SECTION: WHY ──────── -->
+<section id="why">
+  <h2>Why this works — and why it's different</h2>
+
+  <p>Most people prep for interviews by opening a blank doc and trying to remember things. Or they ask ChatGPT generic questions and get generic answers. Neither approach works because the AI doesn't know <em>you</em>.</p>
+
+  <p>This system flips that. Instead of telling Claude about yourself every time, you build a <strong>knowledge base of your actual career</strong> — project files, achievements, goals — that lives on your computer. Claude reads your files before every conversation. Its answers are specific because its context is specific.</p>
+
+  <div class="insight-box">
+    <p>The most important insight from the best AI practitioners isn't the prompts they write — it's <strong>where the value lives</strong>. In a standard chat, knowledge dies when the conversation ends. In a file-based workspace, <strong>outputs live in documents, not conversation history.</strong> Every session improves your permanent record. Your system compounds.</p>
+  </div>
+
+  <div class="concept-row">
+    <div class="concept-card">
+      <div class="ce">📂</div>
+      <h4>RAG</h4>
+      <p>Claude reads your files before answering — not guessing from thin air, but searching your actual career history.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🧠</div>
+      <h4>Memory</h4>
+      <p>One file (CAREER.md) is prepended to every conversation. Claude always knows who you are before you ask anything.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🎯</div>
+      <h4>Context engineering</h4>
+      <p>For each interview, you load the right files. Relevant context in → specific, accurate answers out.</p>
+    </div>
+  </div>
+
+  <p>The goal isn't to understand these concepts academically. You'll <em>feel</em> them as Claude builds your system and uses it in real time.</p>
+</section>
+
+<!-- ──────── SECTION: SETUP ──────── -->
+<section id="setup">
+  <div class="step-header">
+    <div class="step-number sn-1">⚙</div>
+    <h2 style="margin:0;">5-minute setup: VS Code + Claude Code</h2>
+  </div>
+
+  <p>The original article uses Cursor — an AI-native editor where the AI can read, write, and edit your files directly. We're using the same approach with <strong>VS Code + Claude Code</strong>. VS Code is your workspace. Claude Code is the AI agent that lives inside it and builds your files.</p>
+
+  <div class="tool-grid">
+    <div class="tool-card recommended">
+      <div class="tc-badge">⭐ Recommended</div>
+      <h4>VS Code + Claude Code</h4>
+      <p>Claude can create and edit your files directly. The full interactive experience — exactly like the article. Claude acts, you approve.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tc-badge">Alternative</div>
+      <h4>Claude.ai Projects</h4>
+      <p>Claude generates file content for you to save. The same knowledge base, slightly more manual. Good if you prefer no installs.</p>
+    </div>
+  </div>
+
+  <h3>Install VS Code (2 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>code.visualstudio.com</strong> and download the free desktop app for your OS (Mac / Windows / Linux)</li>
+    <li>Open VS Code. Close the Welcome tab. You're in.</li>
+  </ul>
+
+  <h3>Install Claude Code (2 min)</h3>
+  <p>Claude Code is Anthropic's AI agent for VS Code and the terminal. It lets Claude create and edit files on your computer — safely, with your approval for each action.</p>
+
+  <ul class="checklist">
+    <li>Open the <strong>Terminal</strong> in VS Code: menu bar → <strong>Terminal → New Terminal</strong></li>
+    <li>Paste this command and press Enter: <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">npm install -g @anthropic-ai/claude-code</code></li>
+    <li>Once installed, type <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">claude</code> and press Enter. It will prompt you to sign in with your Anthropic account (same as Claude.ai).</li>
+    <li>After signing in, type <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">exit</code> to leave the Claude Code session for now.</li>
+  </ul>
+
+  <h3>Create your Career OS folder</h3>
+  <ul class="checklist">
+    <li>In VS Code: <strong>File → Open Folder</strong> (Mac: <strong>File → Open…</strong>)</li>
+    <li>Create a new folder on your Desktop or Documents called <strong>Career OS</strong> and click Open</li>
+    <li>VS Code now shows "CAREER OS" in the left sidebar. This empty folder is about to become your career brain.</li>
+  </ul>
+
+  <div class="callout callout-green">
+    <span class="clabel">✅ Ready when you see</span>
+    VS Code open, with "CAREER OS" in the file explorer sidebar, and a terminal at the bottom. That's your workspace. Time to run Prompt 1.
+  </div>
+
+  <div class="callout callout-amber">
+    <span class="clabel">🤔 No npm / Node.js?</span>
+    If the npm command fails, you need Node.js first. Go to <strong>nodejs.org</strong>, download the LTS version, install it, and then retry the npm command. Takes 3 minutes. Or use the Claude.ai Projects alternative — skip to the callout at the bottom of Prompt 1.
+  </div>
+</section>
+
+<!-- ──────── SECTION: PROMPT 1 ──────── -->
+<section id="prompt1">
+  <div class="step-header">
+    <div class="step-number sn-2">1</div>
+    <h2 style="margin:0;">Prompt 1 — Build your Career OS</h2>
+  </div>
+
+  <p>This is the kickoff prompt. Paste it into Claude Code in your terminal, and Claude will act as your personal tutor <em>and</em> your AI agent simultaneously — teaching you the concepts while creating every folder and file on your computer. Just like the article's "Magic School Bus" experience.</p>
+
+  <p><strong>Before you run it:</strong> have your resume ready as a PDF or a copied block of text. Claude will ask for it and use it to bootstrap your project files automatically.</p>
+
+  <h3>How to run it</h3>
+  <ul class="checklist">
+    <li>In VS Code, open the Terminal (<strong>Terminal → New Terminal</strong>)</li>
+    <li>Make sure you're inside your Career OS folder. Type <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">cd ~/Desktop/Career\ OS</code> (adjust the path to wherever you saved it)</li>
+    <li>Type <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">claude</code> to open a Claude Code session</li>
+    <li>Copy the entire prompt below and paste it in. Press Enter.</li>
+    <li>When Claude asks to create a file or folder, <strong>approve it</strong> — that's Claude Code acting as your agent</li>
+  </ul>
+
+  <div class="big-prompt-wrap">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 1</span>
+      <span class="title">Career OS — Kickoff Prompt (paste into Claude Code)</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence AI and you have full access to my files.</span>
+<span class="c">## Your role in this session</span>
+You are both my 1-on-1 career coach AND the agent building my system.
+You will create every folder and file yourself — do not ask me to do it
+manually. When you need to create or edit a file, just do it (I will
+approve your tool calls).
+
+<span class="c">## What we are building together</span>
+A Career OS: a folder structure on my computer that becomes your
+permanent knowledge base about my career. Once built, you'll use it
+to prep me for any interview, write performance reviews, and help me
+tell my career story clearly.
+
+The structure you'll create:
+<span class="v">Career OS/
+├── Projects/         # one .md file per major project I've done
+├── Interview Prep/   # company + role specific prep files
+├── Achievements/     # wins, metrics, highlights
+├── CAREER.md         # always-loaded memory: who I am
+└── GOALS.md          # my current career goals and priorities</span>
+
+<span class="c">## How this session works — follow this sequence exactly</span>
+<span class="k">Step 1 — Motivate me (do this first):</span>
+Give me a 2-minute overview of what we're building and why it works.
+Explain RAG, memory, and context engineering in plain language using
+a single concrete analogy. Make it feel exciting and achievable.
+Then ask: "Ready to start? Tell me a bit about your professional
+context — what you do, how long you've been doing it, and what you're
+working toward." Wait for my answer before proceeding.
+
+<span class="k">Step 2 — Learn my context:</span>
+After I respond, ask ONE follow-up question to understand my goals
+better. Then say: "Perfect. Now share your resume — paste the text
+directly or describe your roles and I'll ask questions to fill in
+the gaps."
+
+<span class="k">Step 3 — Build the structure (agent mode on):</span>
+Create all folders and files listed above. As you create each one,
+briefly explain what it does and why — one concept at a time. Check
+my understanding before moving to the next concept. Hold me to a high
+bar: ask me to explain it back in my own words before continuing.
+
+<span class="k">Step 4 — Populate from my resume:</span>
+Read my resume carefully. For each significant role or project, create
+a .md file in Projects/ using this structure:
+  ## [Project name] — [Company] — [Date range]
+  ### Context: [the problem / situation]
+  ### My role: [what I owned specifically]
+  ### What I did: [3-5 concrete actions]
+  ### Outcome and impact: [metrics and results]
+  ### Skills demonstrated: [list]
+  ### What I'd do differently: [honest reflection]
+
+After creating each file, show me what you wrote and ask: "Does this
+capture it accurately? What's missing or wrong?"
+
+<span class="k">Step 5 — Build my CAREER.md (agent memory):</span>
+Ask me: "How do you want me to behave as your career partner? What
+should I always know about you before every conversation?" Use my
+answers to write CAREER.md. Explain that this file is prepended to
+every session — it's my AI's long-term memory.
+
+<span class="k">Step 6 — Set my GOALS.md:</span>
+Ask about my current career goals and target roles. Create GOALS.md.
+
+<span class="k">Step 7 — Readiness check:</span>
+Run a quick audit: "Based on everything I just built, here's your
+current interview readiness: [summary of your 3 strongest competencies,
+1-2 gaps in the record, and the types of roles your projects best
+support]." Then ask: "What's the first role you'd like to prep for?"
+
+<span class="c">## Ground rules throughout</span>
+- Ask ONE question at a time. Never overwhelm me with multiple asks.
+- Before each new concept or phase, stop and check my understanding.
+- Keep signposting progress: "We've completed X, next is Y."
+- Be encouraging but hold me to a high bar on understanding.
+- When you use a tool (create a file, etc.), briefly explain why so
+  it's a teachable moment about how AI agents work.
+- Keep responses tight — use short paragraphs, not walls of text.
+
+<span class="h">Start now with Step 1. Give me the motivating overview.</span></div>
+    <div class="copy-hint">📋 Copy the entire block above — from "You are my Career Intelligence AI" to the last line — and paste it into your Claude Code session</div>
+  </div>
+
+  <h3>What happens when you run this</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-num">1</div>
+      <div class="tl-content">
+        <strong>Claude motivates you</strong>
+        It explains what you're building and why, using plain-language analogies for RAG, memory, and context engineering. Then it asks about your professional background.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">2</div>
+      <div class="tl-content">
+        <strong>You share your resume</strong>
+        Paste the text of your resume (or describe your roles). Claude reads it and starts building project files.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">3</div>
+      <div class="tl-content">
+        <strong>Claude creates your folders and files — live</strong>
+        You'll see Claude Code ask for approval to create each file. Approve them. Watch your Career OS take shape in VS Code's file explorer as Claude writes your career history into structured documents.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">4</div>
+      <div class="tl-content">
+        <strong>You verify and enrich</strong>
+        After each project file, Claude asks if it got it right. This is your chance to add metrics, correct anything, and fill in wins your resume didn't capture.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">5</div>
+      <div class="tl-content">
+        <strong>Claude builds your memory layer</strong>
+        It creates CAREER.md from your own words — how you work, what you value, how you want the AI to behave. This file loads into every future session automatically.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">6</div>
+      <div class="tl-content">
+        <strong>You get a readiness snapshot</strong>
+        Claude audits what it just built and tells you your 3 strongest competencies, any gaps in your record, and the roles your projects best support.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-blue">
+    <span class="clabel">🌐 Using Claude.ai Projects instead?</span>
+    Go to <strong>claude.ai → Projects → New Project</strong> named "Career OS." Add your CAREER.md content to Project Instructions. Upload your project files manually using the template in the appendix. Then use all the prompts in this guide — they work the same way, you just save Claude's file outputs yourself in VS Code.
+  </div>
+</section>
+
+<!-- ──────── SECTION: PROMPT 2 ──────── -->
+<section id="prompt2">
+  <div class="step-header">
+    <div class="step-number sn-3">2</div>
+    <h2 style="margin:0;">Prompt 2 — Interview prep from a job link</h2>
+  </div>
+
+  <p>Every time you're preparing for an interview, run this prompt. Give Claude a job posting URL, the interview type, and who's interviewing you. Claude will fetch the job description, cross-reference your Career OS files, and create a targeted prep document — not a generic list, but a document built from your actual career history.</p>
+
+  <h3>How to run it</h3>
+  <ul class="checklist">
+    <li>Open your Career OS folder in VS Code</li>
+    <li>Open a Claude Code terminal session: <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">claude</code></li>
+    <li>Fill in the four variables at the top (job link, company, interview type, interviewer info)</li>
+    <li>Paste the full prompt and press Enter</li>
+  </ul>
+
+  <div class="big-prompt-wrap" style="border-color: #059669;">
+    <div class="big-prompt-header" style="background: #059669;">
+      <span class="badge">Prompt 2</span>
+      <span class="title">Interview Prep — From a job link (paste into Claude Code)</span>
+    </div>
+    <div class="big-prompt-body"><span class="c">## Fill these in before pasting ─────────────────────────</span>
+<span class="p">Job link:        [PASTE JOB URL HERE]</span>
+<span class="p">Company:         [COMPANY NAME]</span>
+<span class="p">Role title:      [EXACT JOB TITLE]</span>
+<span class="p">Interview type:  [recruiter screen / hiring manager / technical /
+                  panel / cross-functional / final round / executive]</span>
+<span class="p">Interviewer:     [Name and title if known — or "unknown"]</span>
+<span class="p">Interview date:  [Date or "TBD"]</span>
+<span class="c">## ───────────────────────────────────────────────────────</span>
+
+I'm preparing for the interview described above. Here's what I need
+you to do:
+
+<span class="k">Step 1 — Read the job description:</span>
+Fetch the job posting from the link above. If you can't access the
+URL, ask me to paste the job description text directly. Read it
+carefully — note the required competencies, key responsibilities,
+the language they use, and anything that signals what they really
+care about in this hire.
+
+<span class="k">Step 2 — Cross-reference with my Career OS:</span>
+Read my CAREER.md, GOALS.md, and all files in my Projects/ and
+Achievements/ folders. Map my experience to this role's requirements.
+Note where I'm strong and where I might get probed.
+
+<span class="k">Step 3 — Create an interview prep file:</span>
+Create a file at: <span class="v">Interview Prep/[company]-[role-slug]-prep.md</span>
+
+That file must contain the following sections:
+
+<span class="h">### Readiness snapshot</span>
+A 1-paragraph honest assessment of how well my background maps to this
+role. Score my fit 1–10 and explain the score. What's working in my
+favor? What's the biggest gap?
+
+<span class="h">### What this interviewer cares about</span>
+Based on the interview type and interviewer level, what are the 3-4
+things they are almost certainly probing for? A recruiter cares about
+different things than a hiring manager or a VP. Be specific.
+
+<span class="h">### The 5 questions most likely to come up</span>
+For each question:
+- Write the question
+- Identify which of my project files contains the best answer
+- Write a STAR-format answer (2–3 min spoken) drawn from that file
+- Add one "sharpening note" — what to emphasize or watch out for
+
+<span class="h">### My 3 strongest stories for this role</span>
+The specific projects from my files that are most relevant here, and
+why each one works for this particular role and company.
+
+<span class="h">### Gaps and how to handle them</span>
+2-3 things the interviewer might probe where my record is thin or
+absent. For each: name the gap honestly, then suggest how to bridge
+it — either with an existing project I've framed differently, or a
+direct, confident way to address it.
+
+<span class="h">### Questions to ask them</span>
+5 thoughtful questions tailored to this interview type and
+interviewer level. Not generic questions — questions that show I've
+done my homework and am thinking like someone who's already in the role.
+
+<span class="h">### Red flags to neutralize</span>
+Anything about my background that could give this interviewer pause
+(gaps, short tenures, level mismatch, industry change, etc.) and
+how to address each one proactively if it comes up.
+
+<span class="k">Step 4 — Walk me through the highlights:</span>
+After creating the file, open it and give me a 3-minute verbal
+walkthrough of the most important things I need to know. Then ask:
+"Would you like to do a mock interview round? I'll ask questions one
+at a time and give you feedback after each answer."
+
+<span class="c">## Important notes</span>
+- Draw from my actual project files. Do not invent examples.
+- Tailor everything to the specific interview type — a recruiter
+  screen prep document should look very different from a final round
+  executive interview prep document.
+- Be honest, not just encouraging. A hard truth now beats a surprise
+  in the interview.
+- Keep STAR answers tight — 2-3 minutes spoken aloud.
+
+<span class="h">Begin with Step 1 now.</span></div>
+    <div class="copy-hint">📋 Fill in the four variables at the top, then copy the entire block and paste into your Claude Code session</div>
+  </div>
+
+  <h3>What you get</h3>
+  <table>
+    <thead><tr><th>Section in the prep file</th><th>What it gives you</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Readiness snapshot</strong></td><td>An honest fit score and the 1-2 things that will make or break your candidacy</td></tr>
+      <tr><td><strong>What this interviewer cares about</strong></td><td>Calibrated to interview type — a recruiter screen vs. a VP final round get completely different prep</td></tr>
+      <tr><td><strong>Top 5 questions + STAR answers</strong></td><td>Pre-drafted answers drawn from your actual projects, not generic examples</td></tr>
+      <tr><td><strong>Your 3 strongest stories</strong></td><td>The specific projects from your Career OS that are most relevant to this role</td></tr>
+      <tr><td><strong>Gaps and how to handle them</strong></td><td>Honest identification of weak spots with concrete ways to address them</td></tr>
+      <tr><td><strong>Questions to ask them</strong></td><td>Role- and level-calibrated — not "what does success look like" for the fifth time</td></tr>
+      <tr><td><strong>Red flags to neutralize</strong></td><td>Proactive preparation for anything about your background that might give the interviewer pause</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-purple">
+    <span class="clabel">💡 Interview types explained</span>
+    Use <strong>"recruiter screen"</strong> when it's an HR or sourcer call — they're screening for basic fit and comp alignment. Use <strong>"hiring manager"</strong> for the substantive first round — they're assessing your skills and thinking. Use <strong>"panel"</strong> or <strong>"cross-functional"</strong> for loop interviews with multiple stakeholders. Use <strong>"executive"</strong> or <strong>"final round"</strong> for VP+ conversations — they're evaluating strategic thinking and leadership presence. Claude will calibrate the entire prep document to the interview type you specify.
+  </div>
+
+  <div class="callout callout-amber">
+    <span class="clabel">🔁 Run it again for each round</span>
+    If you have multiple rounds, run this prompt once per round with the updated interview type and interviewer name. Each prep document is tailored to that specific conversation — not a generic "interview prep" dump.
+  </div>
+</section>
+
+<!-- ──────── SECTION: CONCEPTS ──────── -->
+<section id="concepts">
+  <h2>What Claude is doing under the hood</h2>
+  <p>You don't need to understand these concepts to use the system — you'll feel them as Claude builds and uses your Career OS. But this reference is here if you want to know what's actually happening.</p>
+
+  <div class="tip-row">
+    <span class="tip-emoji">📂</span>
+    <div>
+      <strong>RAG (Retrieval Augmented Generation)</strong><br />
+      Before answering any question about your career, Claude reads your project files. It's not guessing or hallucinating — it's looking things up in your actual documents. The more accurate and detailed your project files, the more accurate Claude's answers. This is why the initial resume-to-files step matters so much.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🧠</span>
+    <div>
+      <strong>Agent memory (CAREER.md)</strong><br />
+      LLMs are stateless — every new session is a blank slate. CAREER.md is the workaround: a file that gets loaded at the start of every conversation. It's not magic; it's a text file prepended to every chat. That also means it has a cost — everything in CAREER.md uses up context window space. Keep it focused on what's <em>always</em> relevant: who you are, your working style, your goals. Project-specific details belong in Projects/ and get retrieved on demand.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🎯</span>
+    <div>
+      <strong>Context engineering</strong><br />
+      Your AI has a hard limit on how much text it can hold in one session (the "context window"). Stuffing it with everything you have degrades performance — this is called "context rot." Context engineering is the skill of loading the <em>right</em> context for each task. For a recruiter screen, you need CAREER.md + 2-3 relevant projects. For a final round VP interview, you might add your Achievements file and company-specific research. Prompt 2 handles this automatically.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🔄</span>
+    <div>
+      <strong>The compounding effect</strong><br />
+      Every project file you add makes every future session better. After six months of logging your work, you'll have a richer, more accurate record of your professional history than most people accumulate in a decade — and a career partner that can use all of it instantly.
+    </div>
+  </div>
+</section>
+
+<!-- ──────── SECTION: MAINTENANCE ──────── -->
+<section id="maintenance">
+  <h2>Keeping it current — 15 minutes a week</h2>
+  <p>The system only compounds if you feed it. The habit is simple:</p>
+
+  <div class="tip-row">
+    <span class="tip-emoji">📝</span>
+    <div><strong>Log every significant project as it happens</strong><br />When you ship something, resolve a hard problem, or lead a key decision — add a file to Projects/. Use Claude to help you write it: "I just finished [project]. Here's what happened: [describe it]. Create a project file for me and ask me for the metrics." Ten minutes while it's fresh.</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">📊</span>
+    <div><strong>Update Achievements/ every quarter</strong><br />End-of-quarter: add new wins and updated numbers to your Achievements folder. This is also when to refresh your Claude Code / Claude.ai session so Claude has the latest files.</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🔄</span>
+    <div><strong>Refresh CAREER.md twice a year</strong><br />As your role, level, or goals change, update your memory file. A stale CAREER.md gives Claude the wrong frame — and the wrong frame produces wrong answers.</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🗂️</span>
+    <div><strong>Archive, don't delete</strong><br />Move projects older than 5-7 years to <code>Projects/Archive/</code>. They're still there if needed but won't bloat your context in regular sessions.</div>
+  </div>
+
+  <div class="callout callout-green">
+    <span class="clabel">🗓️ The one habit</span>
+    Add a 15-minute recurring block on Friday afternoons: "Career OS Update." That's it. Everything else flows from that one habit.
+  </div>
+</section>
+
+<!-- ──────── SECTION: MORE PROMPTS ──────── -->
+<section id="moreprompts">
+  <h2>More prompts to use anytime</h2>
+  <p>Run any of these inside a Claude Code session from your Career OS folder, or inside your Claude.ai Career OS Project.</p>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📊 Career OS Audit</div>
+    <div class="prompt-card-text">Read all my project files and CAREER.md. Then tell me:
+1. The career story these files tell collectively (in 3 sentences)
+2. My 3 strongest demonstrated competencies (with specific evidence)
+3. Competencies that seem weak or absent from my record
+4. Which types of roles my background best supports right now
+5. The 2-3 project files I should add to make my record more complete
+
+Be honest. I'd rather know the gaps now.</div>
+    <div class="prompt-card-use">Use quarterly, or before starting a job search</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📝 Log a new project (quick capture)</div>
+    <div class="prompt-card-text">I just finished a significant project. Here's what happened:
+
+[Describe it in plain language — what the problem was, what you did,
+what happened. Don't worry about formatting. Just talk.]
+
+Create a properly formatted .md file for this in my Projects/ folder.
+Ask me for any missing details (especially metrics). Show me what you
+write before saving so I can correct anything.</div>
+    <div class="prompt-card-use">Use whenever you complete something worth documenting</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">🎤 Mock interview (standalone)</div>
+    <div class="prompt-card-text">Run a mock interview for a [ROLE TITLE] role at [COMPANY TYPE].
+
+Read my project files before starting so you can give me feedback
+grounded in my actual experience. Ask me one question at a time.
+After each of my answers, give me brief feedback: what was strong,
+what to sharpen, and whether the answer was the right length.
+
+Hold me to a high bar. Start with "Tell me about yourself."</div>
+    <div class="prompt-card-use">Use 24-48 hours before your real interview</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📈 Performance review self-summary</div>
+    <div class="prompt-card-text">I need to write my self-summary for [REVIEW PERIOD, e.g. H2 2025].
+
+Read my project files from this period and write a self-summary that:
+- Leads with business impact, not activities
+- Demonstrates growth and leadership, not just execution
+- Is honest about challenges and what I learned
+- Is under 400 words
+
+Show me a draft, then ask me what's missing.</div>
+    <div class="prompt-card-use">Use during performance review cycles</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📋 Resume bullets for a specific role</div>
+    <div class="prompt-card-text">I'm applying for a [ROLE TITLE] at [COMPANY TYPE].
+
+For each project in my Projects/ folder that's relevant to this role,
+write 2-3 strong resume bullets. Each bullet must:
+- Start with a past-tense action verb
+- Include at least one metric
+- Be one line (under 120 characters)
+
+After writing them, flag which 3-5 bullets you think are the strongest
+and should definitely be on my resume for this role.</div>
+    <div class="prompt-card-use">Use when tailoring your resume for a specific application</div>
+  </div>
+</section>
+
+<!-- ──────── SECTION: QUICK START ──────── -->
+<section>
+  <h2>Your complete quick-start checklist</h2>
+
+  <ul class="checklist">
+    <li>Install <strong>VS Code</strong> (code.visualstudio.com)</li>
+    <li>Install <strong>Claude Code</strong>: run <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">npm install -g @anthropic-ai/claude-code</code> in the VS Code terminal</li>
+    <li>Create a folder called <strong>Career OS</strong> and open it in VS Code</li>
+    <li>Get your <strong>resume</strong> ready to paste as text</li>
+    <li>In the VS Code terminal, navigate into Career OS and run <code style="background:#1E293B;color:#86EFAC;padding:2px 8px;border-radius:4px;font-family:monospace;">claude</code></li>
+    <li>Paste <strong>Prompt 1</strong> and let Claude build your Career OS</li>
+    <li>When you have an interview coming up: fill in the variables and paste <strong>Prompt 2</strong></li>
+    <li>Set a <strong>15-minute recurring Friday block</strong> to log new projects</li>
+  </ul>
+
+  <div class="callout callout-green">
+    <span class="clabel">🚀 That's the whole system</span>
+    Two prompts. Claude does the heavy lifting. Your career history lives in files that compound over time. Every interview you prep for makes the system smarter — because Claude adds a new tailored prep doc to your folder. In six months, you'll have a career intelligence layer that most professionals don't build in a decade.
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <p>Inspired by the personal OS approach from <em>How to Build AI Product Sense</em> by Tal Raviv and Aman Khan.<br />Adapted for career intelligence and interview prep, using Claude + VS Code instead of Cursor.</p>
+  <p style="margin-top: 12px;">
+    <a href="https://claude.ai" target="_blank">Claude.ai</a> ·
+    <a href="https://code.visualstudio.com" target="_blank">VS Code</a> ·
+    <a href="https://docs.anthropic.com/claude-code" target="_blank">Claude Code docs</a>
+  </p>
+  <p style="margin-top: 20px; font-size: 12px; color: #4B5563;">Built for product managers, engineers, managers, and directors who want to stop losing track of their best work.</p>
+</footer>
+
+</body>
+</html>

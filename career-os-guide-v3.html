@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS — Obsidian + Claude</title>
+  <style>
+    :root {
+      --obs: #7C3AED;
+      --obs-light: #F5F3FF;
+      --obs-dark: #4C1D95;
+      --gold: #D97706;
+      --gold-light: #FEF3C7;
+      --accent: #0F766E;
+      --accent-light: #F0FDFA;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #FAFAFA;
+      --white: #FFFFFF;
+      --green-light: #ECFDF5;
+      --blue-light: #EFF6FF;
+      --blue: #1E40AF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(145deg, #1E1030 0%, #2D1B69 45%, #1a1a3e 100%);
+      color: white; padding: 80px 24px 64px; text-align: center;
+    }
+    .hero .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; color: #C4B5FD; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 52px); font-weight: 700; line-height: 1.12; margin-bottom: 20px; max-width: 800px; margin-left: auto; margin-right: auto; }
+    .hero h1 span { color: #FCD34D; }
+    .hero .subtitle { font-size: 18px; max-width: 600px; margin: 0 auto 32px; color: #DDD6FE; line-height: 1.65; font-style: italic; }
+    .hero .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .hero .tag { background: rgba(124,58,237,0.25); border: 1px solid rgba(196,181,253,0.3); color: #DDD6FE; padding: 5px 14px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; }
+    .hero .meta { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #A78BFA; margin-top: 8px; }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── STEP HEADER ── */
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 800; flex-shrink: 0; color: white; }
+    .sn-purple { background: var(--obs); }
+    .sn-teal { background: var(--accent); }
+    .sn-gold { background: var(--gold); }
+    .sn-blue { background: var(--blue); }
+
+    /* ── CALLOUTS ── */
+    .callout { border-radius: 12px; padding: 20px 24px; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65; }
+    .callout .clabel { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .callout-purple { background: var(--obs-light); border-left: 4px solid var(--obs); }
+    .callout-teal { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .callout-gold { background: var(--gold-light); border-left: 4px solid var(--gold); }
+    .callout-blue { background: var(--blue-light); border-left: 4px solid var(--blue); }
+    .callout-green { background: var(--green-light); border-left: 4px solid #10B981; }
+
+    /* ── OBSIDIAN VAULT DIAGRAM ── */
+    .vault-diagram { background: #1A0F2E; border-radius: 12px; overflow: hidden; margin: 24px 0; border: 1px solid #3B1F6E; }
+    .vault-titlebar { background: #2D1B69; padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #C4B5FD; }
+    .vault-diamond { width: 18px; height: 18px; background: var(--obs); border-radius: 3px; transform: rotate(45deg); flex-shrink: 0; }
+    .vault-body { display: grid; grid-template-columns: 200px 1fr; min-height: 220px; }
+    .vault-sidebar { background: #150C27; padding: 14px 12px; font-family: 'Courier New', monospace; font-size: 12.5px; border-right: 1px solid #2D1B69; }
+    .vs-folder { color: #A78BFA; margin-bottom: 3px; }
+    .vs-note { padding-left: 18px; color: #86EFAC; margin-bottom: 2px; font-size: 12px; }
+    .vs-active { background: #2D1B69; border-radius: 4px; padding: 1px 4px; color: #FCD34D; }
+    .vault-editor { background: #0F0A1E; padding: 18px 20px; color: #CBD5E1; font-family: 'Courier New', monospace; font-size: 12.5px; line-height: 1.85; }
+    .ve-tag { color: #C4B5FD; }
+    .ve-h { color: #FCD34D; }
+    .ve-body { color: #94A3B8; }
+    .ve-metric { color: #86EFAC; }
+
+    /* ── BIG PROMPT ── */
+    .big-prompt-wrap { border: 2px solid var(--obs); border-radius: 16px; overflow: hidden; margin: 32px 0; box-shadow: 0 8px 32px rgba(124,58,237,0.15); }
+    .big-prompt-header { background: var(--obs); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    .big-prompt-header .badge { background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .big-prompt-header .title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .big-prompt-body { background: #0F172A; color: #CBD5E1; padding: 28px 28px; font-family: 'Courier New', Courier, monospace; font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; }
+    .big-prompt-body .c { color: #475569; }
+    .big-prompt-body .h { color: #FCD34D; }
+    .big-prompt-body .v { color: #86EFAC; }
+    .big-prompt-body .k { color: #C4B5FD; }
+    .big-prompt-body .p { color: #F9A8D4; }
+    .copy-hint { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #64748B; background: #0F172A; padding: 12px 24px 20px; border-top: 1px solid #1E293B; }
+
+    /* ── PROMPT CARD TEAL ── */
+    .big-prompt-wrap.teal { border-color: var(--accent); }
+    .big-prompt-wrap.teal .big-prompt-header { background: var(--accent); }
+    .big-prompt-wrap.teal .big-prompt-body .k { color: #5EEAD4; }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--muted); font-size: 18px; top: 7px; }
+
+    /* ── TIP ROW ── */
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    /* ── TIMELINE ── */
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num { width: 32px; height: 32px; border-radius: 50%; background: var(--obs); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .tl-content { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tl-content strong { display: block; margin-bottom: 3px; }
+
+    /* ── CONCEPT GRID ── */
+    .concept-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .concept-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .concept-card .ce { font-size: 26px; margin-bottom: 8px; }
+    .concept-card h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--obs); }
+    .concept-card p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+    /* ── VS TABLE ── */
+    .vs-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; }
+    .vs-table th { background: var(--text); color: white; padding: 10px 16px; text-align: left; font-size: 12px; letter-spacing: 0.5px; }
+    .vs-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+    .vs-table tr:nth-child(even) td { background: #F9FAFB; }
+    .vs-table tr:last-child td { border-bottom: none; }
+
+    /* ── INLINE PROMPT CARD ── */
+    .prompt-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+    .prompt-card-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; color: var(--obs); margin-bottom: 10px; }
+    .prompt-card-text { font-family: 'Courier New', monospace; font-size: 13px; color: var(--text); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .prompt-card-use { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--muted); margin-top: 10px; font-style: italic; }
+
+    /* ── TOC ── */
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--obs); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+    .insight-box p { font-size: 16px; line-height: 1.7; margin-bottom: 10px; }
+    .insight-box p:last-child { margin-bottom: 0; }
+    .insight-box strong { color: #FCD34D; }
+
+    /* ── DIVIDER ── */
+    .divider { display: flex; align-items: center; gap: 12px; margin: 40px 0 32px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: var(--muted); letter-spacing: 2.5px; text-transform: uppercase; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── CODE INLINE ── */
+    code { background: #1E293B; color: #86EFAC; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+    /* ── FOOTER ── */
+    footer { background: #0F0A1E; color: #9CA3AF; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #C4B5FD; text-decoration: none; }
+    .version-badge { display: inline-block; background: var(--obs); color: white; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 20px 48px; }
+      section { padding: 40px 0; }
+      h2 { font-size: 22px; }
+      .vault-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Version 3 · Obsidian + Claude</div>
+  <h1>Your Career Brain Lives in <span>Obsidian</span></h1>
+  <p class="subtitle">Claude populates your vault from your resume. One prompt builds your whole system. A second prompt preps you for any interview.</p>
+  <div class="tags">
+    <span class="tag">◆ Obsidian vault</span>
+    <span class="tag">Claude reads & writes your notes</span>
+    <span class="tag">Resume → linked notes in minutes</span>
+    <span class="tag">Job link → prep doc instantly</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors · Anyone who interviews</div>
+</div>
+
+<!-- ══════════ CONTAINER ══════════ -->
+<div class="container">
+
+  <div style="margin-top: 40px; margin-bottom: -10px;">
+    <span class="version-badge">Version 3 of 3</span>
+    <p style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--muted); margin-top: 8px;">
+      V1 used VS Code + manual setup &nbsp;·&nbsp; V2 used VS Code + Claude Code (two prompts) &nbsp;·&nbsp; <strong>V3 uses Obsidian as your note-taking UI, with Claude Code still powering the intelligence layer.</strong>
+    </p>
+  </div>
+
+  <div class="toc">
+    <h4>What's in this guide</h4>
+    <ol>
+      <li><a href="#why-obsidian">Why Obsidian is the perfect home for your Career OS</a></li>
+      <li><a href="#setup">5-minute setup: Obsidian vault + Claude Code</a></li>
+      <li><a href="#prompt1">Prompt 1 — Build your Career OS vault (Claude does the work)</a></li>
+      <li><a href="#prompt2">Prompt 2 — Interview prep from a job link</a></li>
+      <li><a href="#obsidian-power">Getting more from Obsidian: templates, graph view, daily notes</a></li>
+      <li><a href="#maintenance">Keeping it current (15 min/week)</a></li>
+      <li><a href="#moreprompts">More prompts for your vault</a></li>
+    </ol>
+  </div>
+
+<!-- ──────── WHY OBSIDIAN ──────── -->
+<section id="why-obsidian">
+  <h2>Why Obsidian is the perfect home for your Career OS</h2>
+
+  <p>Obsidian is a free note-taking app with one property that makes it uniquely suited to this system: <strong>every note is a plain markdown file on your computer.</strong> There's no proprietary format, no cloud lock-in, no subscription required for the core features. Your vault is just a folder.</p>
+
+  <p>That single fact is what makes the whole system work. Because Claude Code — the AI agent — can read and write to any folder on your computer. So when Claude builds your Career OS, it's writing directly into your Obsidian vault. Open Obsidian and your notes are already there, beautifully rendered, linked, and searchable.</p>
+
+  <div class="vault-diagram">
+    <div class="vault-titlebar">
+      <div class="vault-diamond"></div>
+      <span>Career OS — Obsidian</span>
+    </div>
+    <div class="vault-body">
+      <div class="vault-sidebar">
+        <div class="vs-folder">◆ Career OS</div>
+        <div class="vs-folder" style="padding-left:10px;">📁 Projects</div>
+        <div class="vs-note">checkout-redesign.md</div>
+        <div class="vs-note">data-platform-2024.md</div>
+        <div class="vs-note vs-active">mobile-relaunch.md ★</div>
+        <div class="vs-folder" style="padding-left:10px;">📁 Interview Prep</div>
+        <div class="vs-note">stripe-gpm-prep.md</div>
+        <div class="vs-folder" style="padding-left:10px;">📁 Achievements</div>
+        <div class="vs-note">q4-2025-wins.md</div>
+        <div class="vs-note" style="padding-left:0;color:#FCD34D;margin-top:6px;">CAREER.md</div>
+        <div class="vs-note" style="padding-left:0;color:#FCD34D;">GOALS.md</div>
+      </div>
+      <div class="vault-editor">
+<span class="ve-tag">---
+tags: [project, mobile, 0-to-1]
+date: 2024-Q3
+company: FinTech Co
+---</span>
+
+<span class="ve-h">## Mobile app relaunch</span>
+
+<span class="ve-h">### Context</span>
+<span class="ve-body">Legacy app had 2.1★ rating, 40% D7 retention.
+Board mandated turnaround in 6 months.</span>
+
+<span class="ve-h">### Outcome</span>
+<span class="ve-metric">↑ 4.6★ rating · +62% D7 retention
++$3.2M ARR from new in-app purchase flow</span>
+
+<span class="ve-body">[[CAREER]] · [[Mobile Strategy]]</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>What Obsidian adds that a plain folder doesn't</h3>
+
+  <div class="concept-row">
+    <div class="concept-card">
+      <div class="ce">🔗</div>
+      <h4>Linked notes</h4>
+      <p>Link your project notes to each other and to CAREER.md using <code>[[double brackets]]</code>. Claude creates these links automatically.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🌐</div>
+      <h4>Graph view</h4>
+      <p>See your entire career as a connected knowledge graph. Projects cluster around competencies. Gaps become visible.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🏷️</div>
+      <h4>Tags & search</h4>
+      <p>Claude adds tags to every note (<code>#leadership</code>, <code>#data</code>, <code>#0-to-1</code>). Filter your vault instantly by skill.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">📅</div>
+      <h4>Daily notes</h4>
+      <p>Use Obsidian's daily note feature to capture career wins as they happen. A quick note every Friday becomes your quarterly review.</p>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <p><strong>The same architecture as V2 — but now you can see and navigate it beautifully.</strong> Claude Code still creates your notes, reads them before answering, and prepends CAREER.md as your memory layer. The difference is that in Obsidian, your career knowledge base becomes something you actually want to open and browse — not just a folder of text files.</p>
+  </div>
+</section>
+
+<!-- ──────── SETUP ──────── -->
+<section id="setup">
+  <div class="step-header">
+    <div class="step-number sn-purple">⚙</div>
+    <h2 style="margin:0;">5-minute setup: Obsidian vault + Claude Code</h2>
+  </div>
+
+  <h3>1 — Install Obsidian (2 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>obsidian.md</strong> and download the free app for your OS (Mac, Windows, Linux, iOS, Android)</li>
+    <li>Open Obsidian. On the welcome screen, click <strong>"Create new vault"</strong></li>
+    <li>Name the vault <strong>Career OS</strong> and choose a location you'll remember (Desktop or Documents works well)</li>
+    <li>Click <strong>Create</strong>. Obsidian opens your empty vault.</li>
+  </ul>
+
+  <div class="callout callout-purple">
+    <span class="clabel">◆ What just happened</span>
+    Obsidian created a folder called "Career OS" at the location you chose. That folder is your vault. Every note you create in Obsidian is a <code>.md</code> file inside it. This is what Claude Code will read and write to.
+  </div>
+
+  <h3>2 — Install Claude Code (2 min)</h3>
+  <ul class="checklist">
+    <li>Open <strong>Terminal</strong> (Mac: search Spotlight for "Terminal" · Windows: search for "Command Prompt" or "PowerShell")</li>
+    <li>Paste this and press Enter: <code>npm install -g @anthropic-ai/claude-code</code></li>
+    <li>If npm isn't found: go to <strong>nodejs.org</strong>, install the LTS version, then retry</li>
+    <li>Once installed, navigate to your vault: <code>cd ~/Desktop/Career\ OS</code> (adjust path as needed)</li>
+    <li>Type <code>claude</code> and press Enter. Sign in with your Anthropic / Claude.ai account.</li>
+    <li>You're in a Claude Code session pointing at your Obsidian vault. Type <code>exit</code> for now.</li>
+  </ul>
+
+  <div class="callout callout-teal">
+    <span class="clabel">💡 VS Code optional but recommended</span>
+    If you installed VS Code in V1 or V2, you can also open your Career OS vault folder in VS Code (<strong>File → Open Folder → Career OS</strong>). This gives you the file explorer alongside Obsidian. But it's not required — Obsidian alone is enough.
+  </div>
+
+  <h3>3 — Connect Obsidian to your vault folder</h3>
+  <p>When Claude Code creates notes in your vault folder, Obsidian picks them up automatically. No extra connection steps needed. Just make sure Obsidian is open and pointing at your Career OS vault while Claude is running.</p>
+
+  <div class="callout callout-green">
+    <span class="clabel">✅ Ready to go when</span>
+    Terminal is open, pointed at your Career OS vault folder (<code>cd</code>'d into it). Obsidian is open showing your empty vault. Now paste Prompt 1.
+  </div>
+</section>
+
+<!-- ──────── PROMPT 1 ──────── -->
+<section id="prompt1">
+  <div class="step-header">
+    <div class="step-number sn-purple">1</div>
+    <h2 style="margin:0;">Prompt 1 — Build your Career OS vault</h2>
+  </div>
+
+  <p>Paste this into your Claude Code terminal session (while inside your Career OS vault folder). Claude will act as your tutor and agent simultaneously — explaining the system as it builds it, note by note, directly into your Obsidian vault. Have your resume ready to paste as text.</p>
+
+  <div class="big-prompt-wrap">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 1</span>
+      <span class="title">Career OS — Obsidian Vault Builder (paste into Claude Code terminal)</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence AI with full access to my file system.</span>
+<span class="h">We are building a Career OS inside my Obsidian vault.</span>
+
+<span class="c">## Your role</span>
+You are both my career coach and the agent building this system.
+Create every file yourself — do not ask me to do it manually.
+When you create a file, briefly explain what it does and why, then
+check my understanding before moving on.
+
+<span class="c">## Obsidian-specific formatting rules</span>
+All files must be valid Obsidian markdown:
+<span class="v">- Start every note with a YAML frontmatter block:
+  ---
+  tags: [relevant-tags]
+  date: YYYY-MM
+  type: [project | prep | achievement | memory | goals]
+  company: [company name if applicable]
+  ---
+
+- Use [[double brackets]] for internal links between notes
+  (e.g. link each project to [[CAREER]] and relevant skill tags)
+- Add Obsidian tags: #leadership, #technical, #data, #0-to-1, etc.
+- Use ## for section headings within notes
+- Keep notes focused — one concept or project per file</span>
+
+<span class="c">## Vault structure to create</span>
+<span class="v">Career OS/                       ← we are already here
+├── Projects/                    ← one .md per major project
+├── Interview Prep/              ← company+role prep docs
+├── Achievements/                ← wins and metrics by period
+├── CAREER.md                    ← always-loaded agent memory
+└── GOALS.md                     ← current goals and priorities</span>
+
+<span class="c">## Session sequence — follow exactly</span>
+
+<span class="k">Step 1 — Motivate and orient (do this first):</span>
+Give me a short, energizing overview of what we're building together.
+Explain in plain language: what RAG means (Claude reads my notes
+before answering), what memory means (CAREER.md loads into every
+session), and what context engineering means (I choose which notes
+to include per task). Use one concrete analogy for each. Keep it
+under 3 minutes to read. Then ask: "Ready? Tell me briefly what
+you do, how long you've been doing it, and what you're working toward."
+
+<span class="k">Step 2 — Learn my context:</span>
+After I respond, ask one targeted follow-up question. Then:
+"Great. Share your resume — paste the text, or describe your roles
+and I'll ask you questions to reconstruct it."
+
+<span class="k">Step 3 — Create vault structure:</span>
+Create all folders using your file tools. As Obsidian renders each
+new folder, call it out: "You should now see [folder] appear in
+your Obsidian vault." This is RAG architecture happening in real time.
+
+<span class="k">Step 4 — Build Projects/ from resume:</span>
+For each significant role or project in my resume, create one .md
+file in Projects/ with this structure:
+<span class="v">  ---
+  tags: [#project, #[company-slug], #[primary-skill]]
+  date: YYYY-MM to YYYY-MM
+  company: [company]
+  type: project
+  ---
+  ## [Project name] — [Company]
+  ### Context
+  [the problem or situation]
+  ### My role
+  [what I owned specifically — be precise]
+  ### What I did
+  - [action 1]
+  - [action 2]
+  - [action 3]
+  ### Outcome and impact
+  [metrics and results — be specific]
+  ### Skills demonstrated
+  [[Leadership]] · [[Data Analysis]] · [[Stakeholder Management]]
+  ### What I'd do differently
+  [honest reflection — shows growth mindset]
+  ---
+  Related: [[CAREER]] · [[GOALS]]</span>
+
+After writing each file, show me what you wrote. Ask: "Does this
+capture it accurately? What's missing?" Fix anything I flag.
+
+<span class="k">Step 5 — Create CAREER.md (agent memory):</span>
+Ask: "How do you want me to behave as your career partner? What
+should I always know before every conversation?" Then ask about my
+communication style, what good feedback looks like for me, and how
+direct I want Claude to be.
+
+Write CAREER.md using my answers. Include:
+- Who I am professionally (title, domain, company type, tenure)
+- My career goals and target roles
+- My top 3 career highlights (with metrics)
+- How I want Claude to work with me
+- My strongest competencies and honest development areas
+
+Explain that this file is my AI's long-term memory — it's prepended
+to every session so Claude always knows who I am.
+
+<span class="k">Step 6 — Create GOALS.md:</span>
+Ask about my 6-month and 18-month career goals, target companies
+or roles, and anything I'm actively trying to develop. Create GOALS.md.
+
+<span class="k">Step 7 — Build Achievements/ for the current period:</span>
+Ask: "What are your top 3 wins from the last 6 months that aren't
+in your resume yet?" Create an achievement note in Achievements/
+for each one.
+
+<span class="k">Step 8 — Readiness snapshot:</span>
+Read all the files you just created. Then give me:
+"Based on your Career OS, here's your interview readiness:
+  ✦ Your 3 strongest demonstrated competencies [with examples]
+  ⚠ 1-2 gaps in your current record
+  🎯 The types of roles your vault best supports right now"
+
+Ask: "What's the first role you'd like to prep for?"
+
+<span class="c">## Rules for the whole session</span>
+- One question at a time. Never overwhelm.
+- Before each new concept or phase, pause and check understanding.
+  Ask me to explain it back. Hold a high bar.
+- Signpost progress: "We're on Step X of 8."
+- When you use a file tool, explain why — make it a teachable moment
+  about how AI agents work and why this feels powerful.
+- When Obsidian-specific features are relevant (tags, links, graph
+  view), point them out so I discover the app as we build.
+
+<span class="h">Start now with Step 1.</span></div>
+    <div class="copy-hint">📋 Copy everything above — from "You are my Career Intelligence AI" to "Start now with Step 1." — and paste into your Claude Code terminal session</div>
+  </div>
+
+  <h3>What you'll see in Obsidian as this runs</h3>
+  <div class="tl-item">
+    <div class="tl-num">1</div>
+    <div class="tl-content"><strong>Folders appear in the vault</strong> Projects/, Interview Prep/, Achievements/ show up in Obsidian's left sidebar in real time as Claude creates them.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">2</div>
+    <div class="tl-content"><strong>Notes populate from your resume</strong> Each project becomes a properly tagged, linked note. Click any note in Obsidian to see it rendered with headings, tags, and internal links.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">3</div>
+    <div class="tl-content"><strong>Graph view shows your career map</strong> After setup, open Obsidian's Graph View (Ctrl/Cmd+G). You'll see your projects connected to skills and to CAREER.md — a visual map of your professional knowledge.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">4</div>
+    <div class="tl-content"><strong>CAREER.md becomes your anchor node</strong> In the graph, CAREER.md will be the most connected note — linked from every project. That visual tells you something true: it's the persistent memory that makes everything else work.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">5</div>
+    <div class="tl-content"><strong>You approve every file creation</strong> Claude Code will ask for permission before writing each file. Say yes. That approval prompt is the teachable moment — you're watching an AI agent call a tool, exactly like the products you build or use every day.</div>
+  </div>
+</section>
+
+<!-- ──────── PROMPT 2 ──────── -->
+<section id="prompt2">
+  <div class="step-header">
+    <div class="step-number sn-teal">2</div>
+    <h2 style="margin:0;">Prompt 2 — Interview prep from a job link</h2>
+  </div>
+
+  <p>Every time you have an interview, run this prompt. Give Claude the job link, interview type, and interviewer details — Claude fetches the job description, reads your vault, and writes a tailored prep note directly into your <strong>Interview Prep/</strong> folder in Obsidian.</p>
+
+  <div class="big-prompt-wrap teal">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 2</span>
+      <span class="title">Interview Prep — Obsidian note from a job link (paste into Claude Code)</span>
+    </div>
+    <div class="big-prompt-body"><span class="c">## Fill these in before pasting ─────────────────────────</span>
+<span class="p">Job link:        [PASTE JOB POSTING URL]</span>
+<span class="p">Company:         [COMPANY NAME]</span>
+<span class="p">Role title:      [EXACT JOB TITLE]</span>
+<span class="p">Interview type:  [recruiter screen / hiring manager / technical /
+                  panel / cross-functional / final round / executive]</span>
+<span class="p">Interviewer:     [Name and title — or "unknown"]</span>
+<span class="p">Interview date:  [Date or "TBD"]</span>
+<span class="c">## ───────────────────────────────────────────────────────</span>
+
+I'm preparing for the interview above. You have access to my full
+Obsidian Career OS vault. Here's what I need:
+
+<span class="k">Step 1 — Read the job:</span>
+Fetch the job posting from the link. If the URL is inaccessible, ask
+me to paste the job description. Read carefully: required competencies,
+key responsibilities, the language used, seniority signals, and what
+this hire is actually solving for the company.
+
+<span class="k">Step 2 — Read my vault:</span>
+Read CAREER.md, GOALS.md, and all notes in Projects/ and Achievements/.
+Map my experience to this role. Identify my 3 strongest matches and
+my 1-2 most likely gaps.
+
+<span class="k">Step 3 — Create a prep note in Obsidian:</span>
+Create the file: <span class="v">Interview Prep/[company-slug]-[role-slug]-prep.md</span>
+
+Use this Obsidian-formatted structure:
+
+<span class="v">---
+tags: [#interview-prep, #[company-slug], #[role-type]]
+date: [interview date]
+company: [company]
+role: [role title]
+interview-type: [type]
+interviewer: [name/title]
+status: in-progress
+---
+
+## [Company] — [Role] — Interview Prep
+
+### Readiness snapshot
+[1-paragraph honest fit assessment. Score 1–10 and explain.
+What's working in your favor? The single biggest gap?]
+
+### What [[interviewer-type]] cares about
+[3-4 specific things this interviewer probes for at this stage.
+Calibrate to interview type: recruiter ≠ hiring manager ≠ VP executive.]
+
+### Top 5 questions + my answers
+For each:
+**Q: [question]**
+*Best story:* [[link to relevant project note]]
+*STAR answer:* [Situation → Task → Action → Result, 2-3 min spoken]
+*Sharpening note:* [what to emphasize or watch out for]
+
+### My 3 strongest stories for this role
+| Project | Why it fits | Key metric |
+|---------|-------------|------------|
+| [[project-name]] | [reason] | [metric] |
+| [[project-name]] | [reason] | [metric] |
+| [[project-name]] | [reason] | [metric] |
+
+### Gaps and how to handle them
+| Gap | Bridge or response |
+|-----|-------------------|
+| [gap] | [how to address it confidently] |
+
+### Questions to ask
+1. [question — tailored to interview type and level]
+2. [question]
+3. [question]
+4. [question]
+5. [question]
+
+### Red flags to neutralize
+[Anything about my background that might give this interviewer pause,
+and how to address each one proactively if it comes up.]
+
+---
+Related: [[CAREER]] · [[GOALS]] · [[relevant-project-notes]]</span>
+
+<span class="k">Step 4 — Walk me through it:</span>
+After creating the note, summarize the 3 most important things I need
+to know for this interview. Then ask: "Want to run a mock interview?
+I'll ask you questions one at a time, grounded in your actual projects,
+and give you feedback after each answer."
+
+<span class="c">## Notes</span>
+- Use [[wikilinks]] to link to relevant project notes in my vault
+- Draw only from my actual project files — never invent examples
+- Calibrate everything to the interview type specified
+- Be honest: a tough assessment now beats a surprise in the interview
+- STAR answers should be tight: 2-3 minutes spoken aloud
+
+<span class="h">Begin with Step 1.</span></div>
+    <div class="copy-hint">📋 Fill in the six variables at the top, then copy the full block and paste into your Claude Code session (run from inside your Career OS vault folder)</div>
+  </div>
+
+  <div class="callout callout-purple">
+    <span class="clabel">◆ The Obsidian difference</span>
+    The prep note Claude creates isn't just a document — it's a linked Obsidian note. Every "best story" links directly to the project note it's drawn from. Click the link to review the full project context. The prep doc and your career history are connected, not siloed.
+  </div>
+</section>
+
+<!-- ──────── OBSIDIAN POWER ──────── -->
+<section id="obsidian-power">
+  <h2>Getting more from Obsidian</h2>
+  <p>Once your vault is built, these Obsidian features make it genuinely enjoyable to maintain.</p>
+
+  <div class="tip-row">
+    <span class="tip-emoji">🌐</span>
+    <div>
+      <strong>Graph View (Cmd/Ctrl + G)</strong><br />
+      Open your career as a knowledge graph. Projects cluster around competencies. CAREER.md sits at the center, connected to everything. Isolated notes signal gaps — things you've done that aren't linked to your wider story yet.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">📅</span>
+    <div>
+      <strong>Daily Notes for quick capture</strong><br />
+      Enable Daily Notes in Obsidian settings. Every Friday, open today's daily note and jot 2-3 sentences about something meaningful you did that week. At quarter-end, ask Claude: "Read my daily notes from this quarter and create an Achievements note summarizing my wins with as much specificity as you can find."
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🏷️</span>
+    <div>
+      <strong>Tag search for instant competency filtering</strong><br />
+      Claude tags every note it creates (e.g., <code>#leadership</code>, <code>#data-analysis</code>, <code>#0-to-1</code>, <code>#technical</code>). Click any tag in Obsidian's tag panel to instantly see every project where you've demonstrated that skill. Before an interview, filter by the competency you expect to be tested on.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">📋</span>
+    <div>
+      <strong>Templates for new project notes</strong><br />
+      In Obsidian settings, enable the Templates core plugin. Ask Claude: "Create a project note template in my vault at <code>Templates/Project Note.md</code> using the standard structure." Then every time you start a new project, create a note from the template — ready to fill in over time.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🔍</span>
+    <div>
+      <strong>Quick search (Cmd/Ctrl + O)</strong><br />
+      Obsidian's quick switcher lets you jump to any note by typing a few characters. In the middle of Claude prep session, you can instantly open any project note to verify a detail — without breaking your flow.
+    </div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">📱</span>
+    <div>
+      <strong>Mobile sync (optional)</strong><br />
+      Obsidian Sync ($4/month) or iCloud/Dropbox keeps your vault on your phone. This means you can review your CAREER.md or interview prep notes anywhere — on the way to the interview, between rounds, during a break.
+    </div>
+  </div>
+
+  <div class="callout callout-gold">
+    <span class="clabel">💡 Ask Claude to improve your vault</span>
+    Once your vault is populated, try: <em>"Read all my project notes and add any missing Obsidian tags, fix broken wikilinks, and add a [[CAREER]] link to any notes that are missing it."</em> Claude will audit your entire vault and tighten it up — treating your knowledge base like a codebase to refactor.
+  </div>
+</section>
+
+<!-- ──────── MAINTENANCE ──────── -->
+<section id="maintenance">
+  <h2>Keeping your vault current — 15 minutes a week</h2>
+
+  <div class="tip-row">
+    <span class="tip-emoji">📝</span>
+    <div><strong>Log projects in real time</strong><br />When you finish something meaningful, run: <em>"I just completed [project]. Here's what happened: [describe it]. Create a properly tagged project note in my Projects/ folder, ask me for metrics, and link it to CAREER.md."</em> Ten minutes while it's fresh beats trying to reconstruct it six months later.</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🗒️</span>
+    <div><strong>Friday daily notes → quarterly achievements</strong><br />Two sentences in your Obsidian daily note every Friday. At quarter end, ask Claude to synthesize them into an Achievements note. Your performance review writes itself.</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🔄</span>
+    <div><strong>Refresh CAREER.md twice a year</strong><br />Ask Claude: "Read my recent project notes and suggest updates to CAREER.md — specifically my highlights, competencies, and development areas. Show me a diff of what would change."</div>
+  </div>
+  <div class="tip-row">
+    <span class="tip-emoji">🗂️</span>
+    <div><strong>Archive old notes, don't delete</strong><br />Ask Claude: "Move all project notes older than [date] to an Archive/ subfolder and update any broken links." Your vault stays clean; nothing is lost.</div>
+  </div>
+
+  <div class="callout callout-green">
+    <span class="clabel">🗓️ The one habit</span>
+    Friday, 15 minutes. Open Obsidian daily note. Write 2-3 sentences about your week. If something significant happened, run the project capture prompt. Everything else flows from that one rhythm.
+  </div>
+</section>
+
+<!-- ──────── MORE PROMPTS ──────── -->
+<section id="moreprompts">
+  <h2>More prompts for your Obsidian vault</h2>
+  <p>Run any of these in a Claude Code terminal session from inside your Career OS vault folder.</p>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">🌐 Vault audit + gap analysis</div>
+    <div class="prompt-card-text">Read all my project notes and CAREER.md. Then:
+1. Summarize the career story these notes tell (3 sentences)
+2. List my 3 strongest demonstrated competencies with specific evidence
+3. List competencies that are missing or underrepresented in my vault
+4. Tell me which types of roles my vault best supports right now
+5. Suggest 3 specific project notes I should add to strengthen my record
+6. Fix any missing [[CAREER]] links or tags while you're in there
+
+Be honest. I need the real picture.</div>
+    <div class="prompt-card-use">Use quarterly, or before starting a job search</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📝 Quick project capture</div>
+    <div class="prompt-card-text">I just finished something worth logging. Here's what happened:
+
+[Describe it in plain language. Don't worry about format.]
+
+Create a properly tagged, linked Obsidian project note in my
+Projects/ folder. Ask me for any missing metrics or outcomes.
+Show me the note before saving so I can correct anything.
+Link it to [[CAREER]] and any related skill notes.</div>
+    <div class="prompt-card-use">Whenever you complete something worth documenting</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">📈 Performance review from daily notes</div>
+    <div class="prompt-card-text">Read all my Obsidian daily notes from [START DATE] to [END DATE].
+Synthesize them into a performance review self-summary that:
+- Opens with my top 3 business impacts from the period
+- Shows a clear growth arc (not just a list of things I did)
+- Demonstrates leadership and strategic thinking where visible
+- Is honest about challenges and what I learned
+- Is under 400 words
+
+Create it as a note in my Achievements/ folder. Then ask me
+what's missing or wrong before we call it final.</div>
+    <div class="prompt-card-use">Use at performance review time</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">🎤 Mock interview (vault-grounded)</div>
+    <div class="prompt-card-text">Run a mock interview for a [ROLE TITLE] at [COMPANY TYPE].
+
+Read my project notes before we start. Ask me questions one at
+a time. After each of my answers, tell me:
+- What was strong
+- What to sharpen (be specific — "be more concrete about X")
+- Whether the length was right (target: 2-3 min spoken)
+
+After 5 questions, give me an overall debrief: what story am I
+telling across my answers, and is it the right one for this role?
+
+Start with "Tell me about yourself."</div>
+    <div class="prompt-card-use">24–48 hours before a real interview</div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-card-title">🔧 Vault maintenance</div>
+    <div class="prompt-card-text">Do a full maintenance pass on my Obsidian vault:
+1. Add missing YAML frontmatter to any notes that lack it
+2. Add missing tags based on the content of each note
+3. Fix any broken [[wikilinks]] (links to notes that don't exist)
+4. Add [[CAREER]] links to project notes that are missing them
+5. List any notes that seem incomplete or need my attention
+6. Move notes older than [DATE] to Archive/ and update links
+
+Show me a summary of what you changed.</div>
+    <div class="prompt-card-use">Use monthly to keep the vault tidy</div>
+  </div>
+</section>
+
+<!-- ──────── QUICK START ──────── -->
+<section>
+  <h2>Your complete quick-start checklist</h2>
+  <ul class="checklist">
+    <li>Install <strong>Obsidian</strong> (obsidian.md) — create a vault called <strong>Career OS</strong></li>
+    <li>Install <strong>Claude Code</strong>: run <code>npm install -g @anthropic-ai/claude-code</code> in Terminal</li>
+    <li>Open Terminal, navigate to your vault: <code>cd ~/Desktop/Career\ OS</code></li>
+    <li>Run <code>claude</code> to start a Claude Code session inside your vault</li>
+    <li>Have your <strong>resume ready as text</strong></li>
+    <li>Paste <strong>Prompt 1</strong> and watch your vault come to life in Obsidian</li>
+    <li>Open Obsidian's <strong>Graph View</strong> (Cmd/Ctrl+G) after setup to see your career map</li>
+    <li>When you have an interview: fill in the variables and paste <strong>Prompt 2</strong></li>
+    <li>Set a <strong>15-minute Friday calendar block</strong> — open Obsidian daily note + log anything significant</li>
+  </ul>
+
+  <div class="callout callout-purple">
+    <span class="clabel">◆ What makes V3 different from V1 and V2</span>
+    V1 was a manual system — you built everything yourself. V2 automated the build with Claude Code but your files lived in a plain folder. V3 gives you the same Claude-powered intelligence, but now your career knowledge base is a real note-taking system you'll actually enjoy opening. Obsidian's graph, tags, backlinks, and daily notes turn your Career OS from a set of files into a living document of your professional life.
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <p>Version 3 of 3 · Career Intelligence OS series</p>
+  <p style="margin-top: 8px;">
+    <a href="career-os-guide-v1.html">← V1: Manual VS Code setup</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v2.html">← V2: Claude Code two-prompt system</a> &nbsp;·&nbsp;
+    <strong style="color: #C4B5FD;">V3: Obsidian vault (this guide)</strong>
+  </p>
+  <p style="margin-top: 14px;">Inspired by the personal OS approach from <em>How to Build AI Product Sense</em> by Tal Raviv and Aman Khan.<br />Built for PMs, engineers, managers, and directors.</p>
+  <p style="margin-top: 14px; font-size: 12px; color: #4B5563;">
+    <a href="https://obsidian.md" target="_blank">Obsidian</a> ·
+    <a href="https://claude.ai" target="_blank">Claude.ai</a> ·
+    <a href="https://docs.anthropic.com/claude-code" target="_blank">Claude Code</a>
+  </p>
+</footer>
+
+</body>
+</html>

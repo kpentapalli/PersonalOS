@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS — VS Code + Claude.ai (Manual Setup)</title>
+  <style>
+    :root {
+      --primary: #D97706; --primary-light: #FEF3C7; --primary-dark: #92400E;
+      --accent: #1E40AF; --accent-light: #EFF6FF;
+      --text: #1F2937; --text-muted: #6B7280; --border: #E5E7EB; --bg: #FAFAFA;
+      --green-light: #ECFDF5; --purple-light: #F5F3FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+    .hero {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #1E40AF 100%);
+      color: white; padding: 80px 24px 64px; text-align: center;
+    }
+    .hero .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #93C5FD; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 52px); font-weight: 700; line-height: 1.15; margin-bottom: 20px; max-width: 760px; margin-left: auto; margin-right: auto; }
+    .hero h1 span { color: #FCD34D; }
+    .hero p { font-size: 18px; max-width: 600px; margin: 0 auto 28px; color: #C7D2FE; line-height: 1.65; font-style: italic; }
+    .hero .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .hero .tag { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #E0E7FF; padding: 5px 14px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; }
+    .hero .meta { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #818CF8; margin-top: 8px; }
+    .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 800; flex-shrink: 0; color: white; }
+    .sn-amber { background: var(--primary); } .sn-blue { background: var(--accent); } .sn-green { background: #059669; } .sn-indigo { background: #4338CA; }
+    .callout { border-radius: 12px; padding: 20px 24px; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65; }
+    .callout strong { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .callout-amber { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .callout-blue { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .callout-green { background: var(--green-light); border-left: 4px solid #10B981; }
+    .callout-purple { background: var(--purple-light); border-left: 4px solid #7C3AED; }
+    .prompt-block { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 20px 24px; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+    .prompt-label { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .template-box { background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 24px 0; }
+    .template-box-header { background: var(--primary); color: white; padding: 10px 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .template-box-body { padding: 20px 24px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.9; color: var(--text); white-space: pre-wrap; }
+    .template-box-body .field { color: var(--primary-dark); font-weight: 600; }
+    .folder-block { background: #1E293B; color: #CBD5E1; border-radius: 10px; padding: 20px 24px; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 2; }
+    .folder-block .fd { color: #60A5FA; } .folder-block .fi { color: #86EFAC; } .folder-block .fc { color: #475569; }
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--text-muted); font-size: 18px; top: 7px; }
+    table { width: 100%; border-collapse: collapse; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; }
+    th { background: var(--text); color: white; padding: 11px 16px; text-align: left; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; }
+    td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+    tr:nth-child(even) td { background: #F9FAFB; }
+    tr:last-child td { border-bottom: none; }
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .prompt-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+    .prompt-card-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .prompt-card-text { font-family: 'Courier New', monospace; font-size: 13px; color: var(--text); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .prompt-card-use { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 10px; font-style: italic; }
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .version-bar { background: #F1F5F9; border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; margin: 28px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--text-muted); }
+    footer { background: #111827; color: #9CA3AF; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #60A5FA; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Version 1 · VS Code + Claude.ai</div>
+  <h1>Build Your <span>Personal Career OS</span> with Claude</h1>
+  <p>A step-by-step guide to building a structured career knowledge base — manually, with full control over every file.</p>
+  <div class="tags">
+    <span class="tag">VS Code (free)</span>
+    <span class="tag">Claude.ai Projects</span>
+    <span class="tag">Manual setup — full control</span>
+    <span class="tag">~2 hours to set up</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors</div>
+</div>
+
+<div class="container">
+
+  <div class="version-bar">
+    📌 <strong>Version 1 of 3</strong> — Manual setup. You create every file yourself using the templates below.
+    &nbsp;·&nbsp; <a href="career-os-guide-v2.html">V2: Automated with Claude Code →</a>
+    &nbsp;·&nbsp; <a href="career-os-guide-v3.html">V3: Obsidian vault →</a>
+  </div>
+
+  <div class="toc">
+    <h4>In this guide</h4>
+    <ol>
+      <li><a href="#what-is">What is a Personal Career OS?</a></li>
+      <li><a href="#three-layers">The three-layer system</a></li>
+      <li><a href="#step1">Step 1 — Build your knowledge base</a></li>
+      <li><a href="#step2">Step 2 — Set up your Claude Project</a></li>
+      <li><a href="#step3">Step 3 — Run your interview prep</a></li>
+      <li><a href="#maintenance">Weekly maintenance (15 min)</a></li>
+      <li><a href="#prompts">Ready-to-use prompt library</a></li>
+    </ol>
+  </div>
+
+<section id="what-is">
+  <h2>What is a Personal Career OS?</h2>
+  <p>Most professionals carry their career knowledge in their heads. When a recruiter calls or a promotion cycle opens, they scramble through old emails, half-remembered slide decks, and foggy memories of "that thing I shipped two years ago."</p>
+  <p>A <strong>Personal Career OS</strong> is a simple, structured system that captures your work as it happens — and gives you an AI partner that can turn that raw history into crisp interview answers, promotion narratives, and project summaries on demand.</p>
+  <p>Think of it as a running log + a smart retrieval layer. The log is yours. Claude is the retrieval layer.</p>
+  <div class="callout callout-amber">
+    <strong>💡 Core idea</strong>
+    You document your projects once, in a lightweight format. Claude.ai's Projects feature keeps that context permanently. Any time you need it — interview prep, performance review, bio update — you ask Claude and it synthesizes your history for you.
+  </div>
+</section>
+
+<section id="three-layers">
+  <h2>The three-layer system</h2>
+  <p>The whole system runs on three things. Your <strong>knowledge base files</strong> (project logs, wins, skills) you create and maintain in VS Code. A <strong>Claude Project</strong> — a persistent AI workspace that holds your context across every conversation. And <strong>interview workflows</strong> — specific prompts you run to generate answers, stories, and prep sheets whenever you need them.</p>
+  <div class="callout callout-blue">
+    <strong>📌 Why Claude Projects?</strong>
+    Claude's Projects feature (claude.ai) lets you upload files that Claude remembers across every conversation. You don't repeat yourself, you don't re-paste context. You just ask — and Claude already knows your full history.
+  </div>
+</section>
+
+<section id="step1">
+  <div class="step-header">
+    <div class="step-number sn-amber">1</div>
+    <h2 style="margin:0;">Build your knowledge base</h2>
+  </div>
+  <p>Create a folder on your computer called <strong>Career OS</strong> and open it in VS Code (<strong>File → Open Folder</strong>). Inside, create three files to start.</p>
+
+  <h3>File 1: Career Projects Log</h3>
+  <div class="template-box">
+    <div class="template-box-header">📄 Career Projects Log — Entry Template</div>
+    <div class="template-box-body"><span class="field">## [Project Name] — [Company] — [Month Year]</span>
+
+<span class="field">Context:</span>
+[1-2 sentences: What problem existed? What was the situation?]
+
+<span class="field">My Role:</span>
+[Your title and what you specifically owned on this project]
+
+<span class="field">What I Did:</span>
+[3-5 bullet points of concrete actions you took]
+
+<span class="field">Outcome / Impact:</span>
+[Quantify: revenue, users, time saved, % improvement]
+
+<span class="field">Skills Used:</span>
+[e.g., stakeholder alignment, SQL, cross-functional leadership]
+
+<span class="field">Lessons Learned:</span>
+[1-2 sentences on what you'd do differently]</div>
+  </div>
+
+  <h3>File 2: Career Highlights &amp; Skills Inventory</h3>
+  <div class="template-box">
+    <div class="template-box-header">📄 Career Highlights &amp; Skills Inventory</div>
+    <div class="template-box-body"><span class="field">## About Me</span>
+[2-3 sentences: Your role, level, domain, and what you're known for]
+
+<span class="field">## Career Highlights (Top 5)</span>
+1. [Biggest win — with metric]
+2. [Second biggest win — with metric]
+3. ...
+
+<span class="field">## Core Strengths</span>
+[List 6-8 areas where you're genuinely strong]
+
+<span class="field">## Companies &amp; Tenures</span>
+[Company — Role — Dates — One-line summary of what you accomplished]
+
+<span class="field">## Current Role Focus</span>
+[What you're working on right now]</div>
+  </div>
+
+  <h3>File 3: Interview Prep Notes (fill in per company)</h3>
+  <div class="template-box">
+    <div class="template-box-header">📄 Interview Prep Notes</div>
+    <div class="template-box-body"><span class="field">## Target Role</span>
+Company: | Role: | Level: | Interview Stage:
+
+<span class="field">## Company Context</span>
+[What the company does, their key products, recent news]
+
+<span class="field">## Why I'm a Fit</span>
+[Your honest take on the match]
+
+<span class="field">## Questions I Expect</span>
+[Leave blank — Claude will help you prep answers]
+
+<span class="field">## Questions I Want to Ask</span>
+[Your questions for interviewers]</div>
+  </div>
+
+  <div class="callout callout-green">
+    <strong>✅ Getting started tip</strong>
+    Start with 5 recent or high-impact projects. Add more over time. The system gets smarter as you add entries.
+  </div>
+</section>
+
+<section id="step2">
+  <div class="step-header">
+    <div class="step-number sn-blue">2</div>
+    <h2 style="margin:0;">Set up your Claude Project</h2>
+  </div>
+  <ul class="checklist">
+    <li>Go to <strong>claude.ai</strong> → <strong>Projects → New Project</strong></li>
+    <li>Name it <strong>"Career OS"</strong></li>
+    <li>Click <strong>Add content</strong> and upload your Career Projects Log and Career Highlights files</li>
+    <li>Paste the System Prompt below into <strong>Project Instructions</strong></li>
+  </ul>
+
+  <div class="prompt-label">Project Instructions — paste into your Claude Project</div>
+  <div class="prompt-block">You are my Career Intelligence Assistant.
+
+You have been given documents containing my full career history.
+Your job is to help me leverage this history for interview prep,
+performance reviews, and career storytelling.
+
+Rules:
+- Always ground answers in my actual projects — never make up examples
+- Format interview answers using STAR (Situation, Task, Action, Result)
+- Be specific and include metrics from my history whenever they exist
+- Keep answers concise — 2 to 3 minutes when spoken aloud
+- Tell me which project you're drawing from at the start of each answer
+- If unsure which project fits a question, ask me before answering</div>
+</section>
+
+<section id="step3">
+  <div class="step-header">
+    <div class="step-number sn-green">3</div>
+    <h2 style="margin:0;">Run your interview prep</h2>
+  </div>
+  <table>
+    <thead><tr><th>Step</th><th>What you do</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Research</strong></td><td>Fill in your Interview Prep Notes for the company</td><td>30–60 min</td></tr>
+      <tr><td><strong>2. Upload</strong></td><td>Upload the file to your Claude Project</td><td>2 min</td></tr>
+      <tr><td><strong>3. Kickoff</strong></td><td>Run the kickoff prompt below</td><td>5 min</td></tr>
+      <tr><td><strong>4. Generate answers</strong></td><td>Work through likely questions using the STAR prompt</td><td>30–45 min</td></tr>
+      <tr><td><strong>5. Mock interview</strong></td><td>Ask Claude to run a mock — one question at a time with feedback</td><td>20–30 min</td></tr>
+      <tr><td><strong>6. Save</strong></td><td>Copy best answers back into your Interview Prep Notes file</td><td>10 min</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prompt-label">Interview Kickoff Prompt</div>
+  <div class="prompt-block">I'm preparing for a [ROLE TITLE] role at [COMPANY].
+I've just uploaded my interview prep notes for this role.
+
+Please:
+1. Identify the top 5 behavioral questions I'm most likely to face
+2. For each, tell me which of my projects is the strongest match
+3. Flag any gaps where my documented experience is thin
+4. Give me a 90-second "tell me about yourself" tailored to this role</div>
+</section>
+
+<section id="maintenance">
+  <h2>Weekly maintenance — 15 minutes</h2>
+  <div class="tip-row"><span class="tip-emoji">📝</span><div><strong>Log every significant project as it happens</strong><br />When you ship something or lead a key decision — add a new entry to your Career Projects Log. Ten minutes while it's fresh.</div></div>
+  <div class="tip-row"><span class="tip-emoji">📊</span><div><strong>Update your highlights file quarterly</strong><br />Add new wins, update metrics, refresh your Current Role Focus.</div></div>
+  <div class="tip-row"><span class="tip-emoji">🔄</span><div><strong>Re-upload to Claude after major updates</strong><br />After updating your files, re-upload them to your Claude Project. 60 seconds.</div></div>
+  <div class="tip-row"><span class="tip-emoji">🗂️</span><div><strong>Archive, don't delete</strong><br />Move entries older than 5-7 years to an "Archive" section. They're still there if needed.</div></div>
+  <div class="callout callout-amber">
+    <strong>🗓️ The one habit</strong>
+    15-minute recurring block on Friday afternoons: "Career OS Update." That's it.
+  </div>
+</section>
+
+<section id="prompts">
+  <h2>Ready-to-use prompt library</h2>
+  <div class="prompt-card">
+    <div class="prompt-card-title">🎤 Tell me about yourself</div>
+    <div class="prompt-card-text">Write a 90-second "tell me about yourself" for a [ROLE TITLE] interview
+at [COMPANY]. Draw from my Career Highlights file. Tailor the narrative
+to emphasize what's most relevant to this company and role.</div>
+    <div class="prompt-card-use">Use at the start of any interview prep session</div>
+  </div>
+  <div class="prompt-card">
+    <div class="prompt-card-title">⭐ STAR answer generator</div>
+    <div class="prompt-card-text">Give me a STAR-format answer to: "[QUESTION]"
+Use the most relevant project from my uploaded files. Include metrics
+where they exist. Keep it 2–3 minutes when spoken. Tell me which
+project you're drawing from.</div>
+    <div class="prompt-card-use">Use for any behavioral interview question</div>
+  </div>
+  <div class="prompt-card">
+    <div class="prompt-card-title">🔍 Find my best story for a competency</div>
+    <div class="prompt-card-text">Which of my projects best demonstrates [SKILL]?
+Give me your top 2 picks and explain why each works. For each, tell
+me what's strong and what I should be ready to elaborate on.</div>
+    <div class="prompt-card-use">Use when you need the right story for a specific competency</div>
+  </div>
+  <div class="prompt-card">
+    <div class="prompt-card-title">🎭 Mock interview</div>
+    <div class="prompt-card-text">Run a mock interview for a [ROLE TITLE] role at [COMPANY].
+Ask me one question at a time. Give brief feedback after each answer.
+Hold me to a high bar. Start with "Tell me about yourself."</div>
+    <div class="prompt-card-use">Use 24–48 hours before your real interview</div>
+  </div>
+  <div class="prompt-card">
+    <div class="prompt-card-title">🔎 Gap analysis</div>
+    <div class="prompt-card-text">I'm applying for [ROLE] at [COMPANY]. What gaps do you see between
+my documented experience and what this role likely requires?
+Be honest — I'd rather know now.</div>
+    <div class="prompt-card-use">Use early in the process to find blind spots</div>
+  </div>
+</section>
+
+<section>
+  <h2>Quick-start checklist</h2>
+  <ul class="checklist">
+    <li>Create a <strong>Career OS</strong> folder and open it in VS Code</li>
+    <li>Create your <strong>Career Projects Log</strong> and add 5 project entries</li>
+    <li>Create your <strong>Career Highlights &amp; Skills Inventory</strong></li>
+    <li>Go to <strong>claude.ai → Projects → New Project</strong> named "Career OS"</li>
+    <li>Upload your files and paste the System Prompt into Project Instructions</li>
+    <li>Run the Interview Kickoff Prompt for a role you're curious about</li>
+    <li>Set a <strong>15-minute recurring Friday block</strong> for updates</li>
+  </ul>
+  <div class="callout callout-green">
+    <strong>🚀 You're ready</strong>
+    No code, no subscriptions beyond Claude.ai, no complex setup. Want the automated version where Claude creates everything? <a href="career-os-guide-v2.html">See V2 →</a>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>Version 1 of 3 · Career Intelligence OS series</p>
+  <p style="margin-top: 8px;">
+    <strong style="color: white;">V1: Manual VS Code setup (this guide)</strong> &nbsp;·&nbsp;
+    <a href="career-os-guide-v2.html">V2: Claude Code automated →</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v3.html">V3: Obsidian vault →</a>
+  </p>
+  <p style="margin-top: 14px; font-size: 12px; color: #4B5563;">Built for product managers, engineers, managers, and directors.</p>
+</footer>
+
+</body>
+</html>

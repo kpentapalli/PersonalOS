@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career OS: Evernote + Claude Guide (V6)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Georgia:wght@400;700&family=Helvetica+Neue:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ev: #00A82D;
+            --ev-light: #F0FDF4;
+            --ev-dark: #14532D;
+            --ev-hero: linear-gradient(135deg, #001A00 0%, #003300 50%, #004D00 100%);
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --text-light: #fff;
+            --border-light: #e5e5e5;
+            --bg-light: #f9f9f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* HERO */
+        .hero {
+            background: var(--ev-hero);
+            color: var(--text-light);
+            padding: 80px 20px;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: rgba(0, 168, 45, 0.1);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            color: var(--text-light);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-family: 'Helvetica Neue', sans-serif;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* NAV & CONTEXT */
+        .version-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .version-nav a {
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+        }
+
+        .version-nav a.current {
+            background: var(--ev);
+            color: var(--text-light);
+            border-color: var(--ev);
+            font-weight: 700;
+        }
+
+        .version-nav a:hover {
+            border-color: var(--ev);
+        }
+
+        .context-para {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* TABLE OF CONTENTS */
+        .toc {
+            background: var(--ev-light);
+            border-left: 4px solid var(--ev);
+            padding: 25px;
+            margin-bottom: 50px;
+            border-radius: 4px;
+        }
+
+        .toc h2 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--ev-dark);
+            font-family: 'Helvetica Neue', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toc ol {
+            list-style-position: inside;
+            color: var(--text-secondary);
+        }
+
+        .toc li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .toc a {
+            color: var(--ev);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        /* SECTIONS */
+        section {
+            margin-bottom: 70px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--ev);
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-family: 'Helvetica Neue', sans-serif;
+            font-weight: 700;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+
+        /* CALLOUTS */
+        .callout {
+            background: var(--ev-light);
+            border-left: 4px solid var(--ev);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            color: var(--ev-dark);
+            margin-bottom: 8px;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        /* STEP CARDS */
+        .step-card {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: var(--ev);
+            color: var(--text-light);
+            border-radius: 50%;
+            font-weight: 700;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        .step-content p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* DIAGRAM */
+        .diagram {
+            background: #1a1a1a;
+            color: #00d96f;
+            padding: 30px;
+            border-radius: 6px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+        }
+
+        /* CODE BLOCK */
+        .code-block {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 25px;
+            border-radius: 6px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+        }
+
+        .code-block-title {
+            color: var(--ev);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* COMPARISON TABLE */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table thead {
+            background: var(--ev);
+            color: var(--text-light);
+        }
+
+        .comparison-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .comparison-table tbody tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        .comparison-table tbody tr:hover {
+            background: var(--ev-light);
+        }
+
+        /* PROMPT SECTIONS */
+        .prompt-section {
+            background: var(--ev-light);
+            border: 2px solid var(--ev);
+            border-radius: 6px;
+            padding: 30px;
+            margin: 35px 0;
+        }
+
+        .prompt-header {
+            background: var(--ev);
+            color: var(--text-light);
+            padding: 15px;
+            margin: -30px -30px 20px -30px;
+            border-radius: 4px 4px 0 0;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .prompt-content ul, .prompt-content ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .prompt-content li {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .strong-text {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* CONCEPT CARDS */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .concept-card {
+            background: var(--bg-light);
+            border: 1px solid var(--border-light);
+            padding: 20px;
+            border-radius: 6px;
+            border-top: 3px solid var(--ev);
+        }
+
+        .concept-card h4 {
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        .concept-card p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #001A00;
+            color: var(--text-light);
+            padding: 40px 20px;
+            margin-top: 70px;
+            border-top: 3px solid var(--ev);
+        }
+
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-weight: 700;
+        }
+
+        .footer-versions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .footer-versions a {
+            color: var(--ev);
+            text-decoration: none;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .footer-versions a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-versions span {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .footer-note {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .step-card {
+                flex-direction: column;
+            }
+
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 0.8rem;
+            }
+
+            .comparison-table th, .comparison-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">Version 6 in the Career OS Series</div>
+            <h1>Your Career Brain Lives in Evernote</h1>
+            <p class="hero-subtitle">Evernote + Claude.ai Projects: The notebook system for building your next move</p>
+            <div class="hero-tags">
+                <span class="tag">Web Clipper</span>
+                <span class="tag">Rich Text</span>
+                <span class="tag">Search Everything</span>
+                <span class="tag">Email Capture</span>
+                <span class="tag">Cross-Device</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- VERSION NAV -->
+        <div class="version-nav">
+            <span style="color: var(--text-secondary); font-size: 0.85rem; align-self: center;">VERSIONS:</span>
+            <a href="#v1">V1: Manual</a>
+            <a href="#v2">V2: CLI</a>
+            <a href="#v3">V3: Obsidian</a>
+            <a href="#v4">V4: OneNote</a>
+            <a href="#v5">V5: Keep</a>
+            <a href="#v6" class="current">V6: Evernote</a>
+        </div>
+
+        <p class="context-para">
+            This is part of a six-part series exploring different systems for managing your career. Version 6 brings the power of Evernote's rich-text notebooks and Claude's reasoning to create a searchable, beautifully organized Career OS that lives in your pocket and on your desktop.
+        </p>
+
+        <!-- TABLE OF CONTENTS -->
+        <div class="toc">
+            <h2>Contents</h2>
+            <ol>
+                <li><a href="#why">Why Evernote for Career OS</a></li>
+                <li><a href="#setup">Setup in 10 Minutes</a></li>
+                <li><a href="#prompt1">Prompt 1: Career OS Builder</a></li>
+                <li><a href="#prompt2">Prompt 2: Interview Prep Generator</a></li>
+                <li><a href="#advanced">Getting More from Evernote</a></li>
+                <li><a href="#maintain">Maintenance & Refresh</a></li>
+            </ol>
+        </div>
+
+        <!-- SECTION 1: WHY EVERNOTE -->
+        <section id="why">
+            <h2>1. Why Evernote for Career OS</h2>
+
+            <p>
+                Evernote is the forgotten hero of personal knowledge systems. While everyone talks about Obsidian and Roam, Evernote quietly powers the notebooks of millions of professionals—and for good reason.
+            </p>
+
+            <p>
+                For a Career OS specifically, Evernote excels: it's not markdown-focused (so no syntax get in your way), it has the best Web Clipper in the game for capturing job postings, it searches like lightning, and it syncs instantly across your phone, tablet, and desktop. Your recruiter's email hits your inbox, you forward it to Evernote, Claude helps you prepare—and everything lives in one place.
+            </p>
+
+            <h3>The Evernote Architecture</h3>
+
+            <p>Evernote organizes knowledge in a simple hierarchy:</p>
+
+            <div class="diagram">
+┌─ Career OS (Notebook Stack)
+│
+├─ 📋 Projects
+│   ├─ Role at Company A
+│   ├─ Startup Idea B
+│   └─ Freelance Project C
+│
+├─ 🎯 Interview Prep
+│   ├─ Company X — Role Y Prep
+│   ├─ Company A — Role B Prep
+│   └─ [Auto-generated by Claude]
+│
+├─ 🏆 Achievements
+│   ├─ Led team to ship feature X
+│   ├─ Closed $500K deal
+│   └─ [Searchable via tags, dates]
+│
+├─ 🧠 Career Memory (Pinned)
+│   └─ [One master note: goals, arc, values, key stories]
+│
+├─ 🎓 Goals
+│   ├─ 2026 Goals (quarterly refresh)
+│   └─ [Strategy, metrics, alignment]
+│
+└─ 📚 Career Knowledge
+    ├─ Salary negotiation playbook
+    ├─ Interview question bank
+    └─ Company research templates
+            </div>
+
+            <p style="color: var(--text-secondary); font-style: italic; margin-top: -10px; margin-bottom: 25px;">
+                ↑ Use Notebooks for major categories, Tags (#leadership, #data, #0-to-1) for cross-cutting themes
+            </p>
+
+            <h3>Why This Works</h3>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h4>Web Clipper</h4>
+                    <p>Clip a job posting in one click. Evernote captures formatting, links, and images beautifully. Perfect for interview prep.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Email to Evernote</h4>
+                    <p>Forward recruiter emails directly into a notebook. Attachments, signatures, all preserved. Build your pipeline in Evernote.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Search Everything</h4>
+                    <p>Evernote searches text inside PDFs and images. Interview notes, company research, recruiter emails—all instantly findable.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Rich Text, No Syntax</h4>
+                    <p>No markdown required. Bold, bullets, links—just like Word or Google Docs. Claude output pastes perfectly with no formatting.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Cross-Device</h4>
+                    <p>iPhone, iPad, Mac, Windows, Web. Start a note on your phone at a networking event, continue on your laptop.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Shortcuts Dashboard</h4>
+                    <p>Pin your Career Memory note to Evernote's Home dashboard. One click from any device to your master career doc.</p>
+                </div>
+            </div>
+
+            <h3>How Version 6 Compares</h3>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Version</th>
+                        <th>Tool</th>
+                        <th>Best For</th>
+                        <th>Claude Integration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>V1</strong></td>
+                        <td>Manual (Docs)</td>
+                        <td>Learning the concept</td>
+                        <td>Copy-paste from Claude.ai</td>
+                    </tr>
+                    <tr>
+                        <td><strong>V2</strong></td>
+                        <td>Claude Code + VS Code</td>
+                        <td>Automation-first engineers</td>
+                        <td>CLI direct write</td>
+                    </tr>
+                    <tr>
+                        <td><strong>V3</strong></td>
+                        <td>Obsidian</td>
+                        <td>Markdown power users</td>
+                        <td>Obsidian CLI plug-in</td>
+                    </tr>
+                    <tr>
+                        <td><strong>V4</strong></td>
+                        <td>OneNote</td>
+                        <td>Microsoft ecosystem</td>
+                        <td>Copy-paste with rich text</td>
+                    </tr>
+                    <tr>
+                        <td><strong>V5</strong></td>
+                        <td>Google Keep</td>
+                        <td>Mobile capture, simplicity</td>
+                        <td>Note templates</td>
+                    </tr>
+                    <tr style="background: var(--ev-light);">
+                        <td><strong>V6</strong></td>
+                        <td><strong>Evernote</strong></td>
+                        <td><strong>Job search + professional growth</strong></td>
+                        <td><strong>Projects + Web Clipper + Email</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top: 20px;">
+                Version 6 is ideal if you're actively job searching, managing multiple career paths, or you want a system that feels as refined as a professional notebook—because it is one.
+            </p>
+        </section>
+
+        <!-- SECTION 2: SETUP -->
+        <section id="setup">
+            <h2>2. Setup in 10 Minutes</h2>
+
+            <h3>Step 1: Install Evernote</h3>
+
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Download and sign up</h4>
+                    <p>Go to <strong>evernote.com</strong>, create a free account, or upgrade to Personal ($14.99/month). Download the app for your device (Mac, Windows, iOS, Android all supported).</p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <div class="callout-title">Free vs. Personal Plan</div>
+                <p><strong>Free:</strong> Great for starting. Two devices, limited search history. <strong>Personal:</strong> Unlimited devices, advanced search, templates, email forwarding. For a Career OS, we recommend Personal—it's worth $15/month.</p>
+            </div>
+
+            <h3>Step 2: Create Your Career OS Notebook Stack</h3>
+
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>New notebook stack</h4>
+                    <p>In Evernote, right-click "Notebooks" → Create Stack → name it <strong>"Career OS"</strong>. Inside, create 5 notebooks:</p>
+                </div>
+            </div>
+
+            <ol style="margin-left: 70px; margin-top: -10px;">
+                <li><strong>Projects</strong> — Active roles, side gigs, ideas you're exploring</li>
+                <li><strong>Interview Prep</strong> — One note per opportunity (auto-generated by Claude)</li>
+                <li><strong>Achievements</strong> — Wins, metrics, impact (tagged by skill/domain)</li>
+                <li><strong>Career Memory</strong> — Your master doc: arc, values, stories, goals (pinned)</li>
+                <li><strong>Goals</strong> — Quarterly + annual (one note per quarter)</li>
+            </ol>
+
+            <h3>Step 3: Set Up Shortcuts</h3>
+
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Pin Career Memory</h4>
+                    <p>After creating your Career Memory note (see Prompt 1 below), right-click it → Add to Shortcuts. It will appear on your Evernote Home dashboard on all devices.</p>
+                </div>
+            </div>
+
+            <h3>Step 4: Install Web Clipper</h3>
+
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>Browser extension</h4>
+                    <p>Go to <strong>evernote.com/webclipper</strong>, download the extension for Chrome, Safari, Firefox, or Edge. When you find a job posting, press the Evernote icon → "Full page" → select Interview Prep notebook → save. Done.</p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <div class="callout-title">Web Clipper Pro Tip</div>
+                <p>When clipping a job posting, Evernote preserves formatting, links, and styling perfectly. No markdown syntax to fight. Just read, annotate, and refer.</p>
+            </div>
+
+            <h3>Step 5: Email to Evernote</h3>
+
+            <div class="step-card">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>Get your email address</h4>
+                    <p>In Evernote Settings → Email → Get your unique email (looks like: 123abc@m.evernote.com). Forward recruiter emails here and they land in your Interview Prep notebook.</p>
+                </div>
+            </div>
+
+            <h3>Step 6: Set Up Claude.ai Project</h3>
+
+            <div class="step-card">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h4>New project + system prompt</h4>
+                    <p>Go to <strong>claude.ai/projects</strong>, create a new project called "Career OS". Paste the system prompt below into the Project Instructions.</p>
+                </div>
+            </div>
+
+            <h3>System Prompt for Claude</h3>
+
+            <div class="code-block">
+                <div class="code-block-title">Paste this into Claude.ai Project Instructions</div>
+
+You are a Career OS coach helping build a professional narrative and job search strategy.
+
+## Core Rules
+1. Format output for Evernote (rich text, not markdown)
+2. No markdown syntax (no *, #, -, etc.)
+3. Use Clear Headings and Bullet Points
+4. Always bold key terms and action items
+5. Line breaks for readability
+6. Each response labels the destination: "PASTE INTO: [Notebook] → [Note Title]"
+
+## Content Structure
+- Use heading styles (not ## markdown syntax)
+- Bold text for emphasis using **text**
+- Bullet points for lists
+- Clear sections with whitespace
+- Numbers for step-by-step actions
+
+## Your Role
+- Generate career notes one section at a time
+- Ask for clarification on projects, goals, and stories
+- Provide STAR format answers for interview prep
+- Help with job description analysis
+- Create readiness tables and gap analysis
+- Suggest interview questions and narratives
+
+## Output Labeling
+Always end with clear instructions:
+"PASTE INTO: [Notebook Name] → New Note: [Specific Title]"
+
+Example:
+PASTE INTO: Interview Prep → New Note: Acme Corp — Senior Engineer Prep
+            </div>
+
+            <div class="callout">
+                <div class="callout-title">Why a Project?</div>
+                <p>Claude Projects keep your Career OS context persistent. Every conversation remembers your name, goals, and key stories. You don't need to re-explain your background each time.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: PROMPT 1 -->
+        <section id="prompt1">
+            <h2>3. Prompt 1: Career OS Builder</h2>
+
+            <p>
+                This prompt generates your entire Career OS: the Career Memory note, goals, project pages, achievements summary, story bank, and readiness snapshot. Claude generates one section at a time so you can review and refine before pasting.
+            </p>
+
+            <p style="color: var(--text-secondary); font-style: italic;">
+                Use this prompt when you're starting fresh or refreshing your career OS quarterly.
+            </p>
+
+            <div class="prompt-section">
+                <div class="prompt-header">Prompt: Build My Career OS</div>
+                <div class="prompt-content">
+                    <p style="margin-bottom: 20px;">
+                        I want to build my Career OS in Evernote. I'll give you background on my experience, current goals, and projects. You'll help me create a complete Career OS notebook—step by step.
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        <strong>About me:</strong> [Your name, title, industry, key strength, 2-3 sentence background]
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        <strong>Current roles/projects:</strong> [List 4-6 projects: active job search, side gigs, skills you're building, etc.]
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        <strong>Goals for the next 12 months:</strong> [What role/company/achievement would be a win?]
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        <strong>Career stories you're proud of:</strong> [2-3 wins: shipped a big feature, closed a deal, learned something hard, etc.]
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        Here's what I need you to build, one section at a time:
+                    </p>
+
+                    <ol>
+                        <li><strong>Career Memory note</strong> — My career story, values, top 3 strengths, and key achievements in one page (pinned to Home)</li>
+                        <li><strong>2026 Goals note</strong> — Quarterly breakdown, metrics, key initiatives</li>
+                        <li><strong>Project notes</strong> — One note per current project with: description, key wins, skills in play, current status</li>
+                        <li><strong>Achievements table</strong> — Formatted table of my best work: result, skills, where used</li>
+                        <li><strong>Story Bank note</strong> — 5 interview stories in STAR format (situation, task, action, result)</li>
+                        <li><strong>Readiness Snapshot</strong> — Assessment: How ready am I for my next move? Gap analysis.</li>
+                    </ol>
+
+                    <p style="margin-top: 20px;">
+                        <strong>Start with section 1: Career Memory note.</strong> Generate clean, Evernote-ready text with no markdown. I'll paste it, review, then ask for section 2.
+                    </p>
+                </div>
+            </div>
+
+            <h3>How to Use This Prompt</h3>
+
+            <p>
+                Open your Career OS Project in Claude. Copy the prompt above, fill in your background and goals, then paste. Claude will generate Section 1: your Career Memory note.
+            </p>
+
+            <p>
+                <strong>Step-by-step:</strong>
+            </p>
+
+            <ol style="margin-left: 20px;">
+                <li><strong>Get Section 1 (Career Memory)</strong> — Read Claude's output. It will say "PASTE INTO: Career Memory → New Note: My Career Story"</li>
+                <li><strong>Create the note</strong> — In Evernote, go to Career Memory notebook → New Note. Paste the text. Pin it.</li>
+                <li><strong>Request Section 2</strong> — Reply to Claude: "Great. Now generate section 2: the 2026 Goals note. Make it quarterly, with metrics and initiatives."</li>
+                <li><strong>Continue for sections 3-6</strong> — Repeat: paste, review, request next section.</li>
+            </ol>
+
+            <div class="callout">
+                <div class="callout-title">Why One Section at a Time?</div>
+                <p>Generating the whole Career OS at once would be overwhelming. One section at a time lets you refine your narrative, add details, and personalize before moving forward. It's also easier to paste into separate notes.</p>
+            </div>
+
+            <h3>Section 1 Example: Career Memory Note</h3>
+
+            <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 15px;">
+                Here's what Claude might generate (simplified):
+            </p>
+
+            <div class="code-block" style="color: #000; background: #f5f5f5; border: 1px solid var(--border-light);">
+                <div style="color: var(--text-primary); font-family: Georgia, serif; font-size: 0.95rem; line-height: 1.7;">
+
+<strong>My Career Story</strong>
+
+<strong>Arc:</strong> Started in product design, fell in love with how data drives decisions, now a product leader obsessed with building teams that ship fast.
+
+<strong>North Star:</strong> Build products that millions use and love. Lead teams where design, data, and engineering are equals.
+
+<strong>Top 3 Strengths:</strong>
+• Product thinking + user empathy: I can hold a roadmap in my head and see what users actually need
+• Cross-functional leadership: I get designers, engineers, and data folks to work together
+• Shipping bias: I'd rather ship something good today than wait for perfect
+
+<strong>Key Achievements:</strong>
+• Shipped AI-powered recommendations: 2.3M MAU, 15% higher engagement
+• Built design + data team from 2 to 12 people in 18 months
+• Negotiated partnership that drove $2M annual revenue
+
+<strong>What I'm Looking For:</strong>
+Senior role (IC or lead) at a growth-stage startup building infrastructure or AI. Want to be the first product person in the room.
+
+PASTE INTO: Career Memory → New Note: My Career Story
+
+                </div>
+            </div>
+
+            <p style="margin-top: 20px;">
+                Then you'd create a new note in Evernote's Career Memory notebook, paste this content, and pin it. When Claude generates Section 2, you'd create another note, etc.
+            </p>
+
+            <h3>Section 3-6: Using Templates</h3>
+
+            <p>
+                For Project notes, Achievements, and Story Bank, Claude will generate structured templates. Here's what Section 3 (Project notes) might include:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>Project Title</strong></li>
+                <li><strong>Description</strong> — What is it? Your role?</li>
+                <li><strong>Key Wins</strong> — Metrics, timeline, impact</li>
+                <li><strong>Skills in Play</strong> — What are you learning/using?</li>
+                <li><strong>Current Status</strong> — Active, on hold, completed?</li>
+                <li><strong>Next Steps</strong> — What's needed to move forward?</li>
+            </ul>
+
+            <p>
+                You create one note per project in your Projects notebook. Same structure, easy to scan.
+            </p>
+        </section>
+
+        <!-- SECTION 4: PROMPT 2 -->
+        <section id="prompt2">
+            <h2>4. Prompt 2: Interview Prep Generator</h2>
+
+            <p>
+                This is the workhorse prompt. Whenever you get a job posting or recruiter reach-out, use this prompt to generate a complete interview prep package in Evernote.
+            </p>
+
+            <p>
+                <strong>Input:</strong> Job description (clip via Web Clipper or paste text) + your background <br />
+                <strong>Output:</strong> One comprehensive note in Interview Prep notebook
+            </p>
+
+            <div class="prompt-section">
+                <div class="prompt-header">Prompt: Generate My Interview Prep</div>
+                <div class="prompt-content">
+                    <p style="margin-bottom: 20px;">
+                        I have a job opportunity and I need to prepare. Here's the job description:
+                    </p>
+
+                    <p style="margin-bottom: 20px; font-style: italic;">
+                        [Paste the job posting here, or describe the role: "Senior Product Manager at Acme, focus on data infra, reports to VP"]
+                    </p>
+
+                    <p style="margin-bottom: 20px;">
+                        Using my Career Memory (which I've shared in this Project), generate a complete interview prep document with these sections:
+                    </p>
+
+                    <ol>
+                        <li><strong>Role Snapshot</strong> — What are they actually looking for? (2-3 sentences)</li>
+                        <li><strong>Readiness Table</strong> — For each key requirement, rate myself: Strong/Moderate/Gap. Include quick actions to close gaps.</li>
+                        <li><strong>Top 5 Q&amp;A</strong> — Most likely interview questions in STAR format (situation, task, action, result). Include my strongest answers.</li>
+                        <li><strong>3 Strongest Stories</strong> — Which of my career wins best fit this role? Short synopses + tips for telling them.</li>
+                        <li><strong>Gaps to Address</strong> — What am I weak on? How do I position it?</li>
+                        <li><strong>5 Smart Questions to Ask</strong> — What should I ask the hiring manager to show I've done homework?</li>
+                        <li><strong>Red Flags to Neutralize</strong> — Any concerns on their side (e.g., you left your last job quickly)? How to address proactively.</li>
+                        <li><strong>Pre-Interview Cheat Sheet</strong> — One page of quick facts: company, mission, recent news, 3-5 points to make.</li>
+                    </ol>
+
+                    <p style="margin-top: 20px;">
+                        <strong>Format for Evernote:</strong> No markdown. Use bold text for section headers. Bullets for lists. Clean layout, readable on my phone.
+                    </p>
+                </div>
+            </div>
+
+            <h3>How to Use This Prompt</h3>
+
+            <p>
+                <strong>When you see a job posting:</strong>
+            </p>
+
+            <ol style="margin-left: 20px;">
+                <li>Use Web Clipper to capture the full posting (or copy-paste the text)</li>
+                <li>Open your Career OS Project in Claude</li>
+                <li>Paste the prompt above + the job description</li>
+                <li>Claude generates a complete prep package</li>
+                <li>Create a new note in Interview Prep: "[Company] — [Role] Prep"</li>
+                <li>Paste. Review. Add your own notes as you prepare.</li>
+            </ol>
+
+            <div class="callout">
+                <div class="callout-title">Web Clipper + Email to Evernote</div>
+                <p><strong>Clipper:</strong> Find a posting online? Clip the whole page with one click. <strong>Email:</strong> Recruiter sends a job description in an email? Forward it to your Evernote email address. It lands in Interview Prep. Copy the text into Claude.</p>
+            </div>
+
+            <h3>Example: Interview Prep Note</h3>
+
+            <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 15px;">
+                Here's a simplified example of what Claude might generate:
+            </p>
+
+            <div class="code-block" style="color: #000; background: #f5f5f5; border: 1px solid var(--border-light);">
+                <div style="color: var(--text-primary); font-family: Georgia, serif; font-size: 0.92rem; line-height: 1.6;">
+
+<strong>Acme Corp — Senior Product Manager Prep</strong>
+
+<strong>Role Snapshot</strong>
+They need someone who can lead a data infrastructure team from prototype to production. They want product thinking + technical depth. You fit the model of "IC who can influence without authority."
+
+<strong>Readiness Table</strong>
+
+| Requirement | Self-Rating | Gap Closer |
+| --- | --- | --- |
+| Data infrastructure experience | Strong | Shipped rec system, 2M+ MAU |
+| Team leadership | Strong | Built team of 12 from scratch |
+| SQL / querying | Moderate | Self-taught 2 years ago; comfortable |
+| Infrastructure tooling | Gap | Read docs on Apache Spark; be honest |
+| Analytics mindset | Strong | Data-driven PM for 5 years |
+
+<strong>Top 5 Questions They'll Ask</strong>
+
+<strong>Q1: "Tell me about a time you shipped a complex product."</strong>
+
+S: At [Company], we needed to improve engagement on our platform—we were losing 20% of users monthly.
+T: I owned the roadmap. The challenge: design, engineering, and data had different opinions on what would move the needle.
+A: I ran discovery with users, built a spec with data modeling, weekly syncs with eng + design. Ran small A/B test first. Shipped incrementally.
+R: 15% uplift in 30-day retention. Compounded to 2.3M MAU in 6 months.
+
+[Q2-Q5 similar format...]
+
+<strong>3 Strongest Stories for This Role</strong>
+• The recommendation system (shows data thinking + execution)
+• The team-building story (shows you can lead)
+• The cross-functional partnership (shows you can influence)
+
+<strong>Gaps to Address</strong>
+You haven't worked on infrastructure tooling directly. Solution: Position it as "I've worked with the tools, but I'm here to learn faster ways."
+
+<strong>5 Smart Questions to Ask</strong>
+1. "What's the biggest bottleneck your data team is facing right now?"
+2. "How does product influence roadmap decisions vs. eng?"
+3. "Who are your key data customers—internal or external?"
+4. "What does success look like for this role in the first 90 days?"
+5. "Who will I be working with most closely?"
+
+<strong>Pre-Interview Cheat Sheet</strong>
+• Founded 2015, $200M ARR, Series C
+• Mission: "Make data accessible to everyone"
+• Recent: Just launched dbt integration
+• Key point 1: You've managed cross-functional complexity before
+• Key point 2: You ship fast, iterate
+• Key point 3: You're here to learn infrastructure
+
+PASTE INTO: Interview Prep → New Note: Acme Corp — Senior Product Manager Prep
+
+                </div>
+            </div>
+
+            <p style="margin-top: 20px;">
+                When you paste this into Evernote, it becomes a living document. You can annotate it, add questions you actually got asked, record notes after each interview round. All searchable and always available.
+            </p>
+        </section>
+
+        <!-- SECTION 5: ADVANCED -->
+        <section id="advanced">
+            <h2>5. Getting More from Evernote</h2>
+
+            <h3>Web Clipper: Capture Like a Pro</h3>
+
+            <p>
+                When you find a job posting online, the Web Clipper is your secret weapon. Click the Evernote icon in your browser:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>Full page:</strong> Captures the entire posting with formatting and links. Best for job descriptions.</li>
+                <li><strong>Simplified:</strong> Just the text, no sidebar clutter. Good if the site is ad-heavy.</li>
+                <li><strong>Article:</strong> If the page is a blog post or article about the company. Extracts just the meat.</li>
+            </ul>
+
+            <p>
+                Choose Interview Prep notebook as the destination. Evernote saves the clip, the date, and the source URL. Done. Later, you'll search these clips or copy-paste the job description into Claude.
+            </p>
+
+            <div class="callout">
+                <div class="callout-title">Pro Tip: Annotations in Clips</div>
+                <p>After clipping, you can highlight and annotate in Evernote. Underline "must-haves," add question marks next to unclear requirements. It becomes your study guide.</p>
+            </div>
+
+            <h3>Email to Evernote: Build Your Pipeline</h3>
+
+            <p>
+                Get your unique Evernote email (Settings → Email). Forward recruiter emails directly:
+            </p>
+
+            <ol style="margin-left: 20px;">
+                <li>Recruiter sends you a job description or outreach</li>
+                <li>Forward it to your Evernote email address</li>
+                <li>It lands in Interview Prep (or whichever notebook you configure)</li>
+                <li>Attachments, signatures, everything preserved</li>
+            </ol>
+
+            <p>
+                This is perfect for: recruiter outreach, offer letters, feedback after interviews, and casual job conversations. Everything stays in one place instead of scattered across email folders.
+            </p>
+
+            <h3>Home Dashboard: Your Career at a Glance</h3>
+
+            <p>
+                Pin your most important notes to Evernote's Home dashboard (available on all devices):
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>Career Memory</strong> — Your master narrative (always pinned)</li>
+                <li><strong>2026 Goals</strong> — Current quarter's focus</li>
+                <li><strong>Active Interview Preps</strong> — Current opportunities (pin while interviewing)</li>
+                <li><strong>Key Achievements</strong> — Wins to remember in interviews</li>
+            </ul>
+
+            <p>
+                Open Evernote on your phone or desktop, and your Career OS is right there on the Home screen. No scrolling. No search needed.
+            </p>
+
+            <h3>Tags for Cross-Cutting Organization</h3>
+
+            <p>
+                Use tags to organize by skills, domains, or themes. Tags cut across notebooks:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>#leadership</strong> — All team-building, mentoring, management wins</li>
+                <li><strong>#data</strong> — Data analysis, infrastructure, analytics projects</li>
+                <li><strong>#0-to-1</strong> — Building from scratch, founding mindset</li>
+                <li><strong>#fundraising</strong> — Fundraise-related notes, investor stories</li>
+                <li><strong>#2026-goals</strong> — Everything tied to this year's objectives</li>
+            </ul>
+
+            <p>
+                Tag each Achievement, Project, and Story. Later, search <strong>tag:#leadership</strong> to see all leadership wins across all notebooks. Perfect for tailoring your narrative to each role.
+            </p>
+
+            <h3>Search Syntax: Find Anything in Seconds</h3>
+
+            <p>
+                Evernote search is powerful. Use these operators:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>intitle:interview</strong> — Find all notes with "interview" in the title</li>
+                <li><strong>tag:#leadership</strong> — Show all notes tagged #leadership</li>
+                <li><strong>notebook:Interview Prep</strong> — Search only in one notebook</li>
+                <li><strong>updated:day-1</strong> — Find notes updated in the last day</li>
+                <li><strong>"AI infrastructure"</strong> — Search for exact phrases</li>
+            </ul>
+
+            <p>
+                Combined: <strong>notebook:"Interview Prep" tag:#2026-goals intitle:technical</strong> finds technical interview preps for 2026 roles. Instant.
+            </p>
+
+            <div class="callout">
+                <div class="callout-title">Search PDFs and Images</div>
+                <p>Evernote's OCR can search text inside PDFs and even handwritten notes. If you clip a job posting as an image, Evernote will find keywords within it.</p>
+            </div>
+
+            <h3>Note Templates: Faster Capture</h3>
+
+            <p>
+                Use Evernote's built-in Note Templates for recurring structures:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li><strong>Project Template:</strong> [Description] → [Key Wins] → [Skills] → [Status] → [Next Steps]</li>
+                <li><strong>Achievement Template:</strong> [What I did] → [Impact/Metric] → [Skills Used] → [Who I helped]</li>
+                <li><strong>Interview Debrief:</strong> [Company] → [Role] → [Questions asked] → [My answers] → [Feedback] → [Next round?]</li>
+            </ul>
+
+            <p>
+                Create these once in Evernote's template gallery. Next time you create a Project note, start from the template. Saves time, keeps structure consistent.
+            </p>
+
+            <h3>Cross-Device Sync: Start Anywhere, Finish Anywhere</h3>
+
+            <p>
+                Start a note on your phone at a coffee meeting. Continue on your laptop. Edit on iPad. All changes sync instantly across devices (no lag, no conflicts). This is Evernote's bread and butter, and it works beautifully for a Career OS.
+            </p>
+        </section>
+
+        <!-- SECTION 6: MAINTENANCE -->
+        <section id="maintain">
+            <h2>6. Maintenance & Refresh</h2>
+
+            <h3>Weekly: Capture Wins</h3>
+
+            <p>
+                Every Friday (or whenever you review your week), spend 10 minutes capturing wins:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li>What did you ship or accomplish?</li>
+                <li>What metrics improved?</li>
+                <li>Who did you help or influence?</li>
+                <li>What skill did you use or learn?</li>
+            </ul>
+
+            <p>
+                Add it to your Achievements notebook. Tag it with relevant skills (#leadership, #data, etc.). Later, when you're in an interview, you have a bank of fresh wins to draw from—not stale stories from years ago.
+            </p>
+
+            <h3>After Each Interview: Debrief</h3>
+
+            <p>
+                After an interview round, add to your prep note:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li>Questions they actually asked (vs. what you expected)</li>
+                <li>How you answered; what you'd do differently</li>
+                <li>Red flags or green lights you noticed</li>
+                <li>Feedback if given</li>
+                <li>Next round details</li>
+            </ul>
+
+            <p>
+                This becomes a feedback loop. You get smarter with each interview. Your notes improve.
+            </p>
+
+            <h3>Quarterly: Refresh Career Memory</h3>
+
+            <p>
+                Every quarter, revisit your Career Memory note:
+            </p>
+
+            <ul style="margin-left: 20px;">
+                <li>Did your arc change? Add new wins.</li>
+                <li>Did your strengths evolve?</li>
+                <li>Are your goals still true? Update them.</li>
+                <li>What's your current readiness for your next move?</li>
+            </ul>
+
+            <p>
+                This keeps your Career OS fresh. In 6 months, you'll have grown significantly. Your Career Memory should reflect that growth.
+            </p>
+
+            <div class="callout">
+                <div class="callout-title">Quarterly Maintenance Prompt</div>
+                <p>Open your Career OS Project in Claude and ask: "I want to refresh my Career Memory for Q2 2026. Here's what happened since Q1..." Claude will help you synthesize growth and update your narrative.</p>
+            </div>
+
+            <h3>When You Land a Role: Archive & Celebrate</h3>
+
+            <p>
+                When you accept an offer:
+            </p>
+
+            <ol style="margin-left: 20px;">
+                <li>Archive your Interview Prep notes (Evernote keeps them, but out of sight)</li>
+                <li>Create an Achievement note: "Landed [Company] as [Role]"</li>
+                <li>Update your Career Memory with the new chapter</li>
+                <li>Create a fresh Projects note for your new role</li>
+                <li>Set new quarterly goals</li>
+            </ol>
+
+            <p>
+                Your Career OS evolves with you. It's not a one-time thing; it's a living document of your professional journey.
+            </p>
+
+            <h3>Maintenance Prompt (Optional)</h3>
+
+            <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 15px;">
+                Use this prompt quarterly to stay sharp:
+            </p>
+
+            <div class="prompt-section" style="padding: 20px;">
+                <p style="margin: 0;">
+                    <strong>I'm doing my quarterly Career OS refresh. Here's what's happened since last quarter:</strong> [Wins, projects, learnings, role changes]. <strong>Please help me:</strong> 1) Update my Career Memory with new wins and evolution. 2) Refresh my goals for Q3. 3) Highlight any new strengths or repositioning opportunities. Format for Evernote (no markdown).
+                </p>
+            </div>
+        </section>
+
+        <!-- CLOSING -->
+        <section style="text-align: center; padding: 40px 20px; margin: 60px 0 0 0;">
+            <h2 style="border: none; margin-bottom: 20px;">Your Career Brain, Organized</h2>
+            <p style="font-size: 1.1rem; color: var(--text-secondary);">
+                Evernote + Claude turns job search chaos into clarity. Capture everything, prepare for anything, tell your story with confidence.
+            </p>
+            <p style="margin-top: 30px; color: var(--ev);">
+                <strong>Start this weekend. In one hour, you'll have your entire Career OS built and ready.</strong>
+            </p>
+        </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">Career OS Series</div>
+            <div class="footer-versions">
+                <a href="#v1" id="v1">V1: Manual Setup</a>
+                <span>·</span>
+                <a href="#v2" id="v2">V2: Claude Code</a>
+                <span>·</span>
+                <a href="#v3" id="v3">V3: Obsidian</a>
+                <span>·</span>
+                <a href="#v4" id="v4">V4: OneNote</a>
+                <span>·</span>
+                <a href="#v5" id="v5">V5: Google Keep</a>
+                <span>·</span>
+                <a href="#v6" id="v6" style="color: #fff; font-weight: 700;">V6: Evernote</a>
+            </div>
+            <div class="footer-note">
+                <p><strong>Each version is self-contained.</strong> Choose the system that fits your workflow. All use the same core prompts and structure.</p>
+                <p style="margin-top: 15px;"><strong>V6 is ideal for:</strong> Job seekers, professionals managing multiple opportunities, anyone who wants rich text, Web Clipper power, and beautiful organization in a trusted tool.</p>
+                <p style="margin-top: 15px;">Built for humans. Made with Claude. Last updated April 2026.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

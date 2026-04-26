@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS — Craft + Claude</title>
+  <style>
+    :root {
+      --craft: #F59E0B;
+      --craft-dark: #92400E;
+      --craft-light: #FFFBEB;
+      --craft-navy: #1C1C3E;
+      --craft-mid: #E07B00;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #FAFAFA;
+      --white: #FFFFFF;
+      --green-light: #ECFDF5;
+      --blue-light: #EFF6FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    .hero {
+      background: linear-gradient(145deg, #0A0A1E 0%, #12122E 50%, #1C1C3E 100%);
+      color: white; padding: 80px 24px 64px; text-align: center;
+    }
+    .hero .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; color: #FCD34D; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(26px, 4vw, 50px); font-weight: 700; line-height: 1.12; margin-bottom: 20px; max-width: 820px; margin-left: auto; margin-right: auto; }
+    .hero h1 span { color: #FCD34D; }
+    .hero .subtitle { font-size: 18px; max-width: 640px; margin: 0 auto 32px; color: #CBD5E1; line-height: 1.65; font-style: italic; }
+    .hero .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .hero .tag { background: rgba(245,158,11,0.18); border: 1px solid rgba(252,211,77,0.3); color: #FCD34D; padding: 5px 14px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; }
+    .hero .meta { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #6B7280; margin-top: 8px; }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 800; flex-shrink: 0; color: white; }
+    .sn-craft { background: var(--craft-mid); }
+    .sn-teal { background: #0D9488; }
+    .sn-navy { background: var(--craft-navy); }
+
+    .callout { border-radius: 12px; padding: 20px 24px; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65; }
+    .callout .clabel { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .callout-craft { background: var(--craft-light); border-left: 4px solid var(--craft); }
+    .callout-navy { background: #EEF2FF; border-left: 4px solid var(--craft-navy); }
+    .callout-teal { background: #F0FDFA; border-left: 4px solid #0D9488; }
+    .callout-green { background: var(--green-light); border-left: 4px solid #10B981; }
+    .callout-gold { background: var(--craft-light); border-left: 4px solid var(--craft); }
+
+    /* Craft document mockup */
+    .craft-mockup { background: #FAFAFA; border-radius: 14px; overflow: hidden; margin: 28px 0; border: 1px solid #E5E7EB; box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+    .craft-titlebar { background: white; padding: 12px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #F3F4F6; }
+    .craft-dots { display: flex; gap: 6px; }
+    .craft-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .craft-doc-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; color: #374151; margin-left: 8px; }
+    .craft-body { padding: 28px 32px; background: white; }
+    .craft-h1 { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    .craft-h2 { font-size: 15px; font-weight: 700; color: #374151; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .craft-block { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: #4B5563; line-height: 1.7; margin-bottom: 6px; padding-left: 16px; border-left: 2px solid #F3F4F6; }
+    .craft-metric { color: #059669; font-weight: 600; }
+    .craft-tag { background: #F3F4F6; color: #6B7280; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 4px; font-weight: 600; }
+    .craft-share-btn { display: inline-flex; align-items: center; gap: 6px; background: #F59E0B; color: white; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 6px; margin-top: 12px; }
+
+    .big-prompt-wrap { border: 2px solid var(--craft); border-radius: 16px; overflow: hidden; margin: 32px 0; box-shadow: 0 8px 32px rgba(245,158,11,0.15); }
+    .big-prompt-header { background: var(--craft-mid); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    .big-prompt-header .badge { background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .big-prompt-header .title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .big-prompt-body { background: #0F172A; color: #CBD5E1; padding: 28px; font-family: 'Courier New', monospace; font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; }
+    .big-prompt-body .c { color: #475569; }
+    .big-prompt-body .h { color: #FCD34D; }
+    .big-prompt-body .v { color: #86EFAC; }
+    .big-prompt-body .k { color: #FDE68A; }
+    .big-prompt-body .p { color: #F9A8D4; }
+    .copy-hint { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #64748B; background: #0F172A; padding: 12px 24px 20px; border-top: 1px solid #1E293B; }
+    .big-prompt-wrap.teal { border-color: #0D9488; }
+    .big-prompt-wrap.teal .big-prompt-header { background: #0D9488; }
+
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--muted); font-size: 18px; top: 7px; }
+
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num { width: 32px; height: 32px; border-radius: 50%; background: var(--craft-mid); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .tl-content { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tl-content strong { display: block; margin-bottom: 3px; }
+
+    .concept-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 24px 0; }
+    .concept-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .concept-card .ce { font-size: 26px; margin-bottom: 8px; }
+    .concept-card h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--craft-mid); }
+    .concept-card p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+    .vs-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; }
+    .vs-table th { background: var(--text); color: white; padding: 10px 16px; text-align: left; font-size: 12px; letter-spacing: 0.5px; }
+    .vs-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+    .vs-table tr:nth-child(even) td { background: #F9FAFB; }
+    .vs-table tr:last-child td { border-bottom: none; }
+
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--craft-mid); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .insight-box { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+    .insight-box p { font-size: 16px; line-height: 1.7; margin-bottom: 10px; }
+    .insight-box p:last-child { margin-bottom: 0; }
+    .insight-box strong { color: #FCD34D; }
+
+    .series-closer { background: linear-gradient(135deg, #0A0A1E 0%, #1C1C3E 100%); border-radius: 16px; padding: 36px 40px; margin: 40px 0; color: white; }
+    .series-closer h3 { color: #FCD34D; font-size: 20px; margin-bottom: 16px; margin-top: 0; }
+    .series-closer p { font-size: 15px; color: #CBD5E1; line-height: 1.75; margin-bottom: 12px; }
+    .series-closer p:last-child { margin-bottom: 0; }
+    .series-closer strong { color: #FCD34D; }
+
+    code { background: #1E293B; color: #FCD34D; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+    footer { background: #0A0A1E; color: #6B7280; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #FCD34D; text-decoration: none; }
+    .version-badge { display: inline-block; background: var(--craft-mid); color: white; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 20px 48px; }
+      section { padding: 40px 0; }
+      h2 { font-size: 22px; }
+      .series-closer { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Version 10 · Craft + Claude</div>
+  <h1>Your Career OS, <span>Beautifully Designed</span></h1>
+  <p class="subtitle">The most visually polished Career OS in this series. Share prep docs with coaches as stunning web pages. Every document looks as professional as you are.</p>
+  <div class="tags">
+    <span class="tag">✦ Premium block-based editor</span>
+    <span class="tag">Share as beautiful web page</span>
+    <span class="tag">Apple ecosystem native</span>
+    <span class="tag">Export to PDF, Word, Markdown</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors · Anyone who interviews</div>
+</div>
+
+<div class="container">
+  <div style="margin-top: 40px; margin-bottom: -10px;">
+    <span class="version-badge">Version 10</span>
+    <p style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--muted); margin-top: 8px;">
+      The final version in the core series. V1–V9 covered everything from manual setup to open-source outliners. <strong>V10 uses Craft — where design meets function. Your Career OS looks as good as it works.</strong>
+    </p>
+  </div>
+
+  <div class="toc">
+    <h4>What's in this guide</h4>
+    <ol>
+      <li><a href="#why-craft">Why Craft for Career OS</a></li>
+      <li><a href="#setup">Setup: Career OS Space in Craft + Claude Project</a></li>
+      <li><a href="#prompt1">Prompt 1 — Build your Career OS documents</a></li>
+      <li><a href="#prompt2">Prompt 2 — Interview prep from a job posting</a></li>
+      <li><a href="#craft-power">Craft power features: share, sub-docs, Apple Shortcuts</a></li>
+      <li><a href="#maintenance">Keeping it current</a></li>
+      <li><a href="#series-close">Choosing your Career OS: the full series in one view</a></li>
+    </ol>
+  </div>
+
+<section id="why-craft">
+  <h2>Why Craft for Career OS</h2>
+
+  <p>Craft is what happens when a note-taking app is built with the same care as a premium consumer product. Every document is beautifully typeset by default. Every block is polished. When you share your career prep with a coach or mentor, it looks like something a designer made — not a text file.</p>
+
+  <p>That design quality is genuinely useful for career work. An interview prep document you're proud to look at is one you'll actually read before the interview. A career narrative that looks professional makes a real impression when you share it with a mentor. And Craft's <strong>"Share as web page"</strong> feature — unique in this series — means your career documents can travel to anyone, anywhere, as a beautiful URL.</p>
+
+  <div class="craft-mockup">
+    <div class="craft-titlebar">
+      <div class="craft-dots">
+        <div class="craft-dot" style="background:#FF5F57;"></div>
+        <div class="craft-dot" style="background:#FFBD2E;"></div>
+        <div class="craft-dot" style="background:#28CA41;"></div>
+      </div>
+      <div class="craft-doc-title">✦ Career OS / Projects / Mobile App Relaunch</div>
+    </div>
+    <div class="craft-body">
+      <div class="craft-h1">Mobile App Relaunch</div>
+      <div style="margin-bottom: 14px;"><span class="craft-tag">FinTech Co</span><span class="craft-tag">2024</span><span class="craft-tag">0-to-1</span><span class="craft-tag">leadership</span></div>
+      <div class="craft-h2">Context</div>
+      <div class="craft-block">Legacy app had a 2.1★ rating and 40% D7 retention. Board mandated a full turnaround in 6 months.</div>
+      <div class="craft-h2">Outcome &amp; Impact</div>
+      <div class="craft-block"><span class="craft-metric">↑ 4.6★ App Store rating</span> · <span class="craft-metric">+62% D7 retention</span> · <span class="craft-metric">+$3.2M ARR</span> from new in-app purchase flow</div>
+      <div class="craft-h2">Skills Demonstrated</div>
+      <div class="craft-block">Cross-functional leadership · Data-driven prioritization · 0→1 product execution</div>
+      <div class="craft-share-btn">↗ Share as web page</div>
+    </div>
+  </div>
+
+  <div class="concept-row">
+    <div class="concept-card">
+      <div class="ce">✦</div>
+      <h4>Premium design</h4>
+      <p>Every document looks professionally typeset out of the box. No formatting effort required — Craft handles it.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🔗</div>
+      <h4>Share as web page</h4>
+      <p>One click turns any document into a beautiful public URL. Share prep docs with coaches. Share your career story as a portfolio.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">📂</div>
+      <h4>Sub-documents</h4>
+      <p>Nest documents inside documents. Each project can have its own deep-dive sub-doc without cluttering your main view.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🍎</div>
+      <h4>Apple native</h4>
+      <p>Built for Mac, iPhone, iPad. Syncs via iCloud. Apple Shortcuts integration for quick capture. Pencil support on iPad.</p>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <p><strong>Craft's unique advantage in this series:</strong> design quality and shareability. When you share a Craft prep document with a mentor before an interview, they see a beautiful, professional document — not a wall of text. That quality signals something about how you approach your work.</p>
+    <p><strong>Trade-off vs. V3/V9:</strong> Craft doesn't store notes as plain files, so Claude Code can't write directly to it. The workflow is Claude.ai → generate content → paste into Craft. But Craft renders markdown on paste, so the pasting experience is smooth and immediate.</p>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="step-header">
+    <div class="step-number sn-craft">⚙</div>
+    <h2 style="margin:0;">Setup: Career OS Space in Craft + Claude Project</h2>
+  </div>
+
+  <h3>1 — Get Craft</h3>
+  <ul class="checklist">
+    <li>Download Craft from <strong>craftdocs.io</strong> or the Mac App Store / iOS App Store</li>
+    <li>Create a free account (free tier is generous; Craft+ adds advanced features at ~$5/month)</li>
+    <li>Craft opens to your default Space. You'll create a dedicated Career OS Space next.</li>
+  </ul>
+
+  <h3>2 — Create your Career OS Space (3 min)</h3>
+  <ul class="checklist">
+    <li>Click the Space selector (top-left) → <strong>New Space</strong> → name it <strong>Career OS</strong></li>
+    <li>Inside the Space, create these top-level documents (click <strong>+</strong> → New Document):</li>
+    <li><strong>📋 Career Memory</strong> — your master context note, always ready to share with Claude</li>
+    <li><strong>🎯 Goals</strong> — target roles, companies, direction</li>
+    <li><strong>💼 Projects</strong> — will contain sub-documents, one per project</li>
+    <li><strong>🏆 Achievements</strong> — quantified wins log</li>
+    <li><strong>🎤 Interview Prep</strong> — will contain sub-documents, one per opportunity</li>
+  </ul>
+
+  <div class="callout callout-craft">
+    <span class="clabel">✦ Sub-documents tip</span>
+    To create a sub-document inside Projects: open the Projects document → type <code>/</code> → select "Document" → give it the project name. This keeps your main navigation clean while each project has its own full document with all the detail.
+  </div>
+
+  <h3>3 — Set up Claude.ai Project (2 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>claude.ai → Projects → New Project</strong> → name it <strong>Career Intelligence OS</strong></li>
+    <li>Upload your resume as PDF or paste it as text</li>
+    <li>Paste the system prompt below into Project instructions</li>
+  </ul>
+
+  <div class="big-prompt-wrap" style="border-color:#374151;">
+    <div class="big-prompt-header" style="background:#374151;">
+      <span class="badge">System Prompt</span>
+      <span class="title">Paste into Claude Project instructions</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence Assistant for my Craft Career OS.</span>
+<span class="h">You have my resume in this Project. Generate content I paste into Craft.</span>
+
+<span class="k">Rules:</span>
+<span class="v">- Ground all answers in my actual career history — never invent examples</span>
+<span class="v">- Format interview answers in STAR (Situation, Task, Action, Result)</span>
+<span class="v">- Be specific — include metrics and numbers from my real work</span>
+<span class="v">- Format output as clean markdown — Craft renders markdown on paste</span>
+<span class="v">  beautifully (## headings, **bold**, bullet lists, tables all work)</span>
+<span class="v">- Label every output block clearly: "PASTE INTO: [Document name]"</span>
+<span class="v">- For project detail, suggest sub-documents where content would be long</span>
+<span class="v">- Keep spoken interview answers to 2–3 minutes</span></div>
+    <div class="copy-hint">↑ Paste into Claude.ai → Projects → Career Intelligence OS → Instructions</div>
+  </div>
+
+  <div class="callout callout-green">
+    <span class="clabel">✅ Ready when</span>
+    Your Craft Space has five top-level documents. Your Claude Project has the system prompt and your resume. Paste Prompt 1 into a new Claude conversation to start building.
+  </div>
+</section>
+
+<section id="prompt1">
+  <div class="step-header">
+    <div class="step-number sn-craft">1</div>
+    <h2 style="margin:0;">Prompt 1 — Build your Career OS documents</h2>
+  </div>
+
+  <p>Paste this into your Claude Project. Claude generates beautifully formatted content for each Craft document — one at a time, with pauses so you can paste each block before moving to the next. Craft renders the markdown instantly into polished blocks.</p>
+
+  <div class="big-prompt-wrap">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 1</span>
+      <span class="title">Career OS Builder — paste into Claude Project</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence AI. We're building my Career OS in Craft.</span>
+<span class="h">Generate markdown content for each document — I'll paste it into Craft,</span>
+<span class="h">where it renders as beautifully formatted blocks automatically.</span>
+
+<span class="k">## Format rules for Craft</span>
+<span class="v">- Use ## for document headings (render as large heading blocks in Craft)</span>
+<span class="v">- Use **bold** for emphasis, bullet lists for structure, tables for data</span>
+<span class="v">- Sub-documents: when a project needs more detail, suggest: "Create a</span>
+<span class="v">  sub-document called [Project Name] inside your Projects document"</span>
+<span class="v">- Label every output: "PASTE INTO: [Document name]" so I know where it goes</span>
+<span class="v">- Generate one document at a time — pause and wait for me to confirm</span>
+<span class="v">  before generating the next section</span>
+
+<span class="k">## Your dual role</span>
+<span class="v">1. Career coach — explain what each document does and why it matters</span>
+<span class="v">2. Content generator — write polished, ready-to-paste Craft content</span>
+<span class="v">   from my actual resume and career history</span>
+
+<span class="k">## 7-step session sequence</span>
+
+<span class="h">STEP 1 — Orientation</span>
+<span class="v">Explain what a Career OS is and why Craft's design quality makes it</span>
+<span class="v">uniquely powerful for career work (shareable prep docs, beautiful exports).</span>
+<span class="v">One paragraph. Ask for my resume when done.</span>
+
+<span class="h">STEP 2 — Career Memory document</span>
+<span class="v">The most important document. I paste this into Claude at the start of</span>
+<span class="v">every career conversation. Under 500 words. Include:</span>
+<span class="v">  ## Career Memory
+  **[Name]** | [Current Role] | [X] years experience
+  ## Career Narrative
+  [2–3 sentences: where I've been → where I'm going]
+  ## Top 3 Strengths
+  - **[Strength]**: [one-line evidence with metric]
+  ## Domains & Industries
+  [bullet list]
+  ## Common Interview Themes
+  [bullet list]
+Label: "PASTE INTO: Career Memory document"</span>
+
+<span class="h">STEP 3 — Goals document</span>
+<span class="v">Ask: "What roles are you targeting and why?" Then generate:
+  ## Career Goals
+  **Target roles**: [list]
+  **Target companies**: [if known]
+  **Why now**: [narrative]
+  **Skills to build**: [list]
+  **Moving toward vs. away from**: [honest reflection]
+Label: "PASTE INTO: Goals document"</span>
+
+<span class="h">STEP 4 — Project sub-documents (4–6 projects)</span>
+<span class="v">For each significant project, generate a sub-document for the Projects folder:</span>
+<span class="v">  ## [Project Name] — [Company] | [Year]
+  **My role**: [title + scope]
+  ## Context
+  [situation — why this project mattered]
+  ## What I Did
+  - [key action 1]
+  - [key action 2]
+  - [key action 3]
+  ## Outcome & Impact
+  [results with metrics — be specific]
+  ## Skills Demonstrated
+  [bullet list]
+  ## Interview Uses
+  [which question types this story answers best]
+  ## Retrospective
+  [what I'd do differently]
+Label: "PASTE INTO: Projects → create sub-document: [Project Name]"
+Ask for metrics if they're missing. Generate 4–6 project sub-docs.</span>
+
+<span class="h">STEP 5 — Achievements document</span>
+<span class="v">Generate a table for the Achievements document:
+  | Achievement | Metric | Company | Period |
+  |-------------|--------|---------|--------|
+  | [win 1]     | [#]    | [co]    | [Q/Y]  |
+List 8–12 specific wins pulled from my background.
+Label: "PASTE INTO: Achievements document"</span>
+
+<span class="h">STEP 6 — Story Bank (add to Projects document)</span>
+<span class="v">Generate a table mapping question types to my best projects:
+  | Interview Question | Best Project | One-line Summary | Key Metric |
+  |-------------------|--------------|------------------|------------|
+Cover 10 question categories.
+Label: "PASTE INTO: Projects document (at the top)"</span>
+
+<span class="h">STEP 7 — Readiness snapshot</span>
+<span class="v">After all documents: top 3 strengths with evidence, coverage gaps,</span>
+<span class="v">one concrete action to take this week. No document needed — just tell me.</span>
+
+<span class="c">Work through one step at a time. Pause after each document.</span>
+<span class="c">Explain what you're building and why. Start with Step 1.</span></div>
+    <div class="copy-hint">↑ Paste into a new conversation in your Claude Project. Have your resume ready to paste when Claude asks.</div>
+  </div>
+
+  <div class="callout callout-craft">
+    <span class="clabel">✦ Pasting into Craft</span>
+    Copy Claude's output, click into the right Craft document, and paste. Craft automatically converts markdown into polished blocks: ## headers become heading blocks, bullets become list blocks, tables render beautifully. The whole setup takes about 20 minutes.
+  </div>
+</section>
+
+<section id="prompt2">
+  <div class="step-header">
+    <div class="step-number sn-teal">2</div>
+    <h2 style="margin:0;">Prompt 2 — Interview prep from a job posting</h2>
+  </div>
+
+  <p>When an interview comes up, paste this into your Claude Project. Include the full job description and your Career Memory document (copy it from Craft). Claude generates a complete prep sub-document you can paste into your Interview Prep folder — and share with a coach as a web page.</p>
+
+  <div class="big-prompt-wrap teal">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 2</span>
+      <span class="title">Interview Prep Generator — paste into Claude Project</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">I have an interview coming up. Generate a complete prep document for</span>
+<span class="h">my Craft Interview Prep folder, grounded in my actual career history.</span>
+
+<span class="k">## My Career Memory document (paste from Craft):</span>
+<span class="p">[Paste your Career Memory document here]</span>
+
+<span class="k">## Interview details</span>
+<span class="p">Company: [company name]
+Role: [exact job title]
+Interview type: [recruiter / hiring manager / panel / executive / technical]
+Interviewer (if known): [name + title]
+Date: [date]
+Job description: [paste full JD here]</span>
+
+<span class="k">## Format rules</span>
+<span class="v">Format as polished markdown — Craft renders it beautifully on paste.</span>
+<span class="v">Label: "PASTE INTO: Interview Prep → create sub-document: [Company] — [Role] Prep"</span>
+
+<span class="k">## Document sections to generate</span>
+
+<span class="h">## [Company] — [Role] Interview Prep</span>
+
+<span class="h">### Role Snapshot</span>
+<span class="v">What they actually need (3 bullets).
+What this interviewer likely cares about based on their title.</span>
+
+<span class="h">### Readiness Assessment</span>
+<span class="v">| Requirement | My Fit | Evidence |
+|-------------|--------|----------|
+For each key JD requirement: Strong / Moderate / Gap</span>
+
+<span class="h">### Top 5 Questions + STAR Answers</span>
+<span class="v">For each question:
+**Q**: [question]
+- **Situation**: [from which project]
+- **Task**: [my responsibility]
+- **Action**: [what I did — specific]
+- **Result**: [metric]</span>
+
+<span class="h">### My 3 Strongest Stories for This Role</span>
+<span class="v">For each: why this story, what to emphasize, metric to lead with.</span>
+
+<span class="h">### Gaps to Neutralize</span>
+<span class="v">| Gap | How to Reframe |
+|-----|----------------|</span>
+
+<span class="h">### Questions to Ask Them</span>
+<span class="v">5 smart questions calibrated to interview type.
+(Executive interviews need different questions than recruiter screens.)</span>
+
+<span class="h">### Red Flags to Address</span>
+<span class="v">Parts of my background that might raise concerns — with coaching on
+how to address them proactively.</span>
+
+<span class="h">### Pre-Interview Cheat Sheet</span>
+<span class="v">A compact summary — under 200 words.
+Opening line · Top 3 stories with one metric each · Best question to ask.</span></div>
+    <div class="copy-hint">↑ Paste Career Memory from Craft + fill in interview details. Claude generates a complete, shareable prep document.</div>
+  </div>
+
+  <div class="callout callout-navy">
+    <span class="clabel">↗ Share with your coach</span>
+    After pasting the prep document into Craft, open it and click <strong>Share → Share as web page</strong>. Copy the link and send it to your mentor or coach before the interview. They can read, comment, and give feedback on a beautiful, professional document — not a Google Doc wall of text.
+  </div>
+</section>
+
+<section id="craft-power">
+  <div class="step-header">
+    <div class="step-number sn-navy">★</div>
+    <h2 style="margin:0;">Craft power features for Career OS</h2>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">↗</div>
+    <div>
+      <strong>Share as web page — Craft's killer feature for career work</strong><br>
+      Any Craft document can be shared as a beautiful, responsive web page with one click (Share → Share as web page). Use this to: share interview prep with a coach before the interview, share your career narrative with a mentor, or even create a portfolio-style overview of your top projects. The link can be password-protected or set to expire.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📂</div>
+    <div>
+      <strong>Sub-documents for project depth</strong><br>
+      Your Projects document contains a sub-document for each project. Click into any project for its full detail — context, STAR story, retrospective — without cluttering the parent view. You can have 20 projects and the Projects document still looks clean and navigable.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">⌨️</div>
+    <div>
+      <strong>Apple Shortcuts for quick capture</strong><br>
+      In the Shortcuts app (iOS/Mac), find Craft's actions. Create a shortcut: "Add career win" — it opens a text input, takes your note, and prepends it to your Achievements document. Assign it to a home screen widget or a keyboard shortcut. One tap to capture any win.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">✏️</div>
+    <div>
+      <strong>iPad + Apple Pencil for annotation</strong><br>
+      Before an interview, open your prep document on iPad and use Apple Pencil to annotate it — underline the stories you want to lead with, star the metrics that land best, cross out what you don't need. Handwritten annotations on top of a polished prep doc is a uniquely Craft experience.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📄</div>
+    <div>
+      <strong>Beautiful PDF export</strong><br>
+      Export any Career OS document as a polished PDF (Share → Export → PDF). Your Career Memory document as a PDF is a professional career snapshot you can send to a recruiter or headhunter. Your project pages as a PDF collection becomes a career portfolio.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🤝</div>
+    <div>
+      <strong>Collaboration with coaches and mentors</strong><br>
+      Share your Career OS Space (or individual documents) with a trusted mentor. They can view and comment in real-time. Collaborating on interview prep with someone who knows your work is one of the highest-leverage things you can do before a major interview.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📋</div>
+    <div>
+      <strong>Templates for consistent project capture</strong><br>
+      Create a Craft template for new project notes (Settings → Templates → New Template). Every time you start a new project at work, open the template, fill in the context and your role immediately, and fill in the outcome when it lands. Never start from scratch.
+    </div>
+  </div>
+</section>
+
+<section id="maintenance">
+  <div class="step-header">
+    <div class="step-number sn-craft">↻</div>
+    <h2 style="margin:0;">Keeping it current</h2>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-num">1</div>
+    <div class="tl-content"><strong>Every Friday (5 min) — add to Achievements</strong> Open your Achievements document and add the week's wins: a decision made, a metric that moved, a piece of feedback received. One row in the table. One year of Fridays = a rich record no resume can capture.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">2</div>
+    <div class="tl-content"><strong>After any significant project (20 min) — new sub-document</strong> Open Projects → create a new sub-document → paste a project note generated by Claude. Ask Claude: <em>"Based on what I describe, write a polished Craft project note for [project name]."</em></div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">3</div>
+    <div class="tl-content"><strong>After each interview (15 min) — debrief</strong> Open the prep sub-document, add a Debrief section: what questions came up, how your answers landed, what to change next time. Share the debrief version with your coach via web link for feedback.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">4</div>
+    <div class="tl-content"><strong>Quarterly (30 min) — refresh Career Memory</strong> Copy your latest project notes and paste them into Claude: <em>"Update my Career Memory document to reflect who I am now, based on these new projects."</em> Paste the result back into your Craft Career Memory document.</div>
+  </div>
+</section>
+
+<section id="series-close">
+  <h2>Choosing your Career OS: the full series at a glance</h2>
+
+  <p>You've now seen 10 ways to build a Career OS. The right choice is the one you'll actually use. Here's the decision guide:</p>
+
+  <table class="vs-table">
+    <thead>
+      <tr><th>If you want…</th><th>Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Claude to write everything automatically, no copy-paste</td><td><strong>V3 (Obsidian)</strong> or <strong>V9 (Logseq)</strong></td></tr>
+      <tr><td>The simplest setup, no technical steps at all</td><td><strong>V1 (Manual)</strong> or <strong>V4 (OneNote)</strong></td></tr>
+      <tr><td>Best mobile capture + Google Workspace fit</td><td><strong>V5 (Google Keep)</strong></td></tr>
+      <tr><td>Microsoft 365 ecosystem + Teams + Outlook</td><td><strong>V4 (OneNote)</strong></td></tr>
+      <tr><td>Best markdown writing experience on Mac/iOS</td><td><strong>V7 (Bear)</strong></td></tr>
+      <tr><td>Classic notes app with excellent search + web clipper</td><td><strong>V6 (Evernote)</strong></td></tr>
+      <tr><td>AI-native notes that organize themselves</td><td><strong>V8 (Mem.ai)</strong></td></tr>
+      <tr><td>Journal-first, outliner workflow + free + open source</td><td><strong>V9 (Logseq)</strong></td></tr>
+      <tr><td>Most beautiful design + shareable prep docs</td><td><strong>V10 (Craft)</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="series-closer">
+    <h3>The most important thing isn't the app</h3>
+    <p>Every version in this series uses the same intelligence layer — Claude reads your career history and synthesizes it into interview-ready answers. The notes app is just where that history lives.</p>
+    <p>The system is less important than the <strong>habit</strong>. Capture wins as they happen. Build one project note per major project. Run the interview prep prompt before every interview. Do those three things and any version in this series will transform your interview performance.</p>
+    <p>The best Career OS is the one you open every Friday.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="version-badge">Version 10 of 10</div>
+  <p>Career Intelligence OS · Craft Edition · The Final Version</p>
+  <p style="margin-top: 12px;">
+    <a href="career-os-guide-v1.html">V1 — Manual</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v2.html">V2 — Claude Code</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v3.html">V3 — Obsidian</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v4.html">V4 — OneNote</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v5.html">V5 — Keep</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v6.html">V6 — Evernote</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v7.html">V7 — Bear</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v8.html">V8 — Mem.ai</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v9.html">V9 — Logseq</a> &nbsp;·&nbsp;
+    <strong style="color: #FCD34D;">V10 — Craft</strong>
+  </p>
+  <p style="margin-top: 16px; font-size: 13px; color: #374151;">Inspired by "How to Build AI Product Sense" by Tal Raviv &amp; Aman Khan (Lenny's Newsletter) · Adapted for Claude + Craft</p>
+</footer>
+</body>
+</html>

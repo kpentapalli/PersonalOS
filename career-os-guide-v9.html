@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career OS Guide V9: Logseq + Claude Code</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --log: #085B68;
+            --log-light: #F0FDFE;
+            --log-accent: #0EA5E9;
+            --log-purple: #8B5CF6;
+            --hero-dark: #050F10;
+            --hero-mid: #0A1F22;
+            --hero-light: #0D2B2F;
+            --text-primary: #FFFFFF;
+            --text-secondary: #D1D5DB;
+            --border: #1E3A3F;
+            --bg-code: #0F1F24;
+            --bg-section: #0D2B2F;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #050F10;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* HEADER & NAV */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 15, 16, 0.95);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--log-accent) 0%, var(--log-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--log-accent);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            background: linear-gradient(135deg, var(--hero-dark) 0%, var(--hero-mid) 50%, var(--hero-light) 100%);
+            padding: 6rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(8, 91, 104, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-eyebrow {
+            display: inline-block;
+            background: var(--log);
+            color: var(--log-light);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .hero-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 2rem;
+        }
+
+        .tag {
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid var(--log-accent);
+            color: var(--log-accent);
+            padding: 0.4rem 0.9rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section {
+            margin-bottom: 5rem;
+        }
+
+        .section-intro {
+            background: var(--bg-section);
+            border-left: 4px solid var(--log-accent);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .section-intro p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--log-purple);
+            color: var(--log-purple);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .toc {
+            background: var(--bg-section);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 3rem;
+        }
+
+        .toc h2 {
+            margin-bottom: 1.5rem;
+            color: var(--log-accent);
+        }
+
+        .toc ol {
+            list-style-position: inside;
+            color: var(--text-secondary);
+        }
+
+        .toc li {
+            margin-bottom: 0.75rem;
+        }
+
+        .toc a {
+            color: var(--log-accent);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: var(--log-light);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--log-accent);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.5em;
+            background: var(--log-accent);
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--log-light);
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        ul, ol {
+            color: var(--text-secondary);
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        a {
+            color: var(--log-accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        a:hover {
+            border-bottom-color: var(--log-accent);
+        }
+
+        /* COMPARISON TABLE */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: var(--log);
+            color: var(--log-light);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: rgba(8, 91, 104, 0.05);
+        }
+
+        /* CODE BLOCKS */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 0.75rem;
+            right: 1rem;
+            background: var(--log);
+            color: var(--log-light);
+            padding: 0.3rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .code-block code {
+            color: var(--log-accent);
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .code-block code .key {
+            color: var(--log-light);
+        }
+
+        .code-block code .string {
+            color: #86EFAC;
+        }
+
+        .code-block code .tag {
+            color: var(--log-accent);
+        }
+
+        .code-block code .comment {
+            color: #6B7280;
+        }
+
+        /* MOCKUP */
+        .mockup-container {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .mockup-header {
+            background: var(--hero-light);
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .mockup-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .mockup-content {
+            display: flex;
+            min-height: 350px;
+        }
+
+        .mockup-sidebar {
+            width: 200px;
+            background: var(--hero-mid);
+            border-right: 1px solid var(--border);
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .mockup-sidebar-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .mockup-sidebar-item:hover {
+            background: var(--border);
+        }
+
+        .mockup-sidebar-item.active {
+            background: var(--log);
+            color: var(--log-light);
+        }
+
+        .mockup-main {
+            flex: 1;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .mockup-bullet {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .mockup-bullet::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--log-accent);
+        }
+
+        .mockup-bullet-child {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            opacity: 0.7;
+        }
+
+        .mockup-bullet strong {
+            color: var(--log-light);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-block;
+            background: var(--log);
+            color: var(--log-light);
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--log);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--log-accent);
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--log-accent);
+            color: var(--log-accent);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(14, 165, 233, 0.1);
+        }
+
+        /* HIGHLIGHTS */
+        .highlight {
+            background: rgba(14, 165, 233, 0.1);
+            border-left: 3px solid var(--log-accent);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .highlight strong {
+            color: var(--log-accent);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--hero-dark);
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem;
+            margin-top: 6rem;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .footer-versions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-version {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-section);
+        }
+
+        .footer-version strong {
+            color: var(--log-accent);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-version p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-divider {
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            margin-top: 2rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .mockup-content {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .mockup-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                gap: 0.5rem;
+                padding: 0.75rem;
+                overflow-x: auto;
+            }
+
+            .mockup-sidebar-item {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .comparison-table {
+                font-size: 0.85rem;
+            }
+
+            .comparison-table th, .comparison-table td {
+                padding: 0.75rem;
+            }
+        }
+
+        /* CODE SYNTAX HIGHLIGHTING */
+        .property { color: #60A5FA; }
+        .value { color: #86EFAC; }
+        .comment { color: #6B7280; }
+        .bracket { color: var(--log-light); }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <nav>
+            <div class="nav-logo">Career OS Guides</div>
+            <ul class="nav-links">
+                <li><a href="#intro">Intro</a></li>
+                <li><a href="#comparison">Logseq</a></li>
+                <li><a href="#setup">Setup</a></li>
+                <li><a href="#prompts">Prompts</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">Version 9</div>
+            <h1>Your Career Brain is a Graph:<br>Logseq + Claude Code</h1>
+            <p class="hero-subtitle">Local-first outliner. Journal-first workflow. Claude Code writes directly to your graph.</p>
+            <div class="hero-tags">
+                <span class="tag">Outliner-based</span>
+                <span class="tag">Claude Code writes directly</span>
+                <span class="tag">Free & open source</span>
+                <span class="tag">Journal-first workflow</span>
+                <span class="tag">Local markdown files</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- INTRO SECTION -->
+        <section class="section" id="intro">
+            <div class="section-intro">
+                <div class="version-badge">V9: Logseq + Claude Code</div>
+                <p>
+                    Like <strong>V3</strong> (Obsidian), Claude Code writes directly to your Logseq graph. But Logseq has a fundamentally different philosophy: instead of starting with pages, you start with your daily journal. Every career win, every project note, every thought begins as a bullet in today's journal — and then gets linked to reference pages in your graph.
+                </p>
+                <p>
+                    If V3 was "the page-first Obsidian approach," V9 is "the journal-first outliner approach." Both are powerful. This one celebrates Logseq's strengths: date-based capture, natural outliner structure, and the psychology of showing up to your journal every morning.
+                </p>
+            </div>
+
+            <!-- TABLE OF CONTENTS -->
+            <div class="toc">
+                <h2>Contents</h2>
+                <ol>
+                    <li><a href="#comparison">Logseq vs Obsidian for Career OS</a></li>
+                    <li><a href="#setup">Setup: Logseq + Claude Code</a></li>
+                    <li><a href="#prompt1">Prompt 1 — Build your Career OS graph</a></li>
+                    <li><a href="#prompt2">Prompt 2 — Interview Prep</a></li>
+                    <li><a href="#workflow">The Daily Journal Workflow</a></li>
+                    <li><a href="#features">Logseq Power Features</a></li>
+                    <li><a href="#maintenance">Maintenance</a></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- SECTION 1: COMPARISON -->
+        <section class="section" id="comparison">
+            <h2>Logseq vs Obsidian for Career OS</h2>
+
+            <p>
+                Both Logseq and Obsidian are local-first markdown systems where Claude Code can write directly to files. Both work beautifully for a Career OS. But they have fundamentally different architectures.
+            </p>
+
+            <h3>The Core Philosophy Difference</h3>
+            <p>
+                <strong>Obsidian (V3):</strong> Page-first. You create a note called "Project: Acme Analytics," give it a URL-friendly slug, and organize with folders. Linking is explicit: you create backlinks between pages. The graph view shows pages as nodes.
+            </p>
+            <p>
+                <strong>Logseq (V9):</strong> Journal-first, then page-based. You open Logseq every morning to <code>journals/2026_04_02.md</code>. You capture career wins as bullets. These bullets are searchable and linkable. Then you refactor them into reference pages (like Obsidian). The graph view shows both journal entries and pages.
+            </p>
+
+            <h3>Key Difference: Outliner Structure</h3>
+            <p>
+                Logseq treats every thought as a bullet point. Indentation is the primitive. This makes STAR stories (Situation, Task, Action, Result) feel natural:
+            </p>
+
+            <div class="mockup-container">
+                <div class="mockup-header">
+                    <div class="mockup-dot"></div>
+                    <div class="mockup-dot"></div>
+                    <div class="mockup-dot"></div>
+                </div>
+                <div class="mockup-content">
+                    <div class="mockup-sidebar">
+                        <div class="mockup-sidebar-item">📅 2026-04-02</div>
+                        <div class="mockup-sidebar-item">📅 2026-04-01</div>
+                        <div class="mockup-sidebar-item" style="margin-top: 1rem; opacity: 0.5;">📄 pages/</div>
+                        <div class="mockup-sidebar-item active">Career Memory</div>
+                        <div class="mockup-sidebar-item">Career Goals</div>
+                        <div class="mockup-sidebar-item">Acme Analytics</div>
+                        <div class="mockup-sidebar-item">Story Bank</div>
+                    </div>
+                    <div class="mockup-main">
+                        <div class="mockup-bullet"><strong>Won Q1 hackathon with AI search prototype</strong> #achievement</div>
+                        <div class="mockup-bullet-child">Context:: rapid innovation sprint, 48-hour event</div>
+                        <div class="mockup-bullet-child">Impact:: first production use of embeddings in platform</div>
+                        <div class="mockup-bullet-child">Linked:: [[Acme Analytics]] [[Leadership]]</div>
+                        <div class="mockup-bullet" style="margin-top: 1.5rem;"><strong>Mentored junior engineer on distributed systems</strong> #mentoring</div>
+                        <div class="mockup-bullet-child">Time invested:: ~8 hours across 2 weeks</div>
+                        <div class="mockup-bullet-child">Outcome:: engineer led first PR to scheduler refactor</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Comparison Table</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Dimension</th>
+                        <th>Obsidian (V3)</th>
+                        <th>Logseq (V9)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Starting point</strong></td>
+                        <td>Create a new page</td>
+                        <td>Open today's journal</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fundamental unit</strong></td>
+                        <td>Page (markdown file)</td>
+                        <td>Bullet point (indented outline)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Structure for STAR</strong></td>
+                        <td>Headers + paragraphs</td>
+                        <td>Nested bullets (very natural)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Daily capture</strong></td>
+                        <td>Creates a daily note, optional</td>
+                        <td>The primary interface</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Graph view</strong></td>
+                        <td>Pages only</td>
+                        <td>Pages + journal entries</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Queries</strong></td>
+                        <td>Dataview (powerful but complex)</td>
+                        <td>Datalog (simpler for Career OS)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mobile app</strong></td>
+                        <td>Full-featured (iOS/Android)</td>
+                        <td>Exists but less polished</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Claude Code integration</strong></td>
+                        <td>Writes directly to vault</td>
+                        <td>Writes directly to graph</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GitHub sync</strong></td>
+                        <td>Community plugin (Git Sync)</td>
+                        <td>Built-in (GitHub Sync)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cost</strong></td>
+                        <td>Free (commercial license ~$50)</td>
+                        <td>Free</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Who Logseq is Best For</h3>
+            <ul>
+                <li><strong>You already use Logseq.</strong> The integration is seamless. Claude writes .md files directly to your existing graph.</li>
+                <li><strong>You prefer date-based capture.</strong> If you like journaling and showing up to the same place every day, Logseq's journal-first workflow aligns with your mindset.</li>
+                <li><strong>You love outliner structure.</strong> The bullet-based hierarchy makes structured data (STAR stories, nested goals, project hierarchies) feel natural.</li>
+                <li><strong>You want a completely free and open-source system.</strong> Logseq is 100% free. No paid tiers, no commercial licensing.</li>
+                <li><strong>You're comfortable with a smaller ecosystem.</strong> Logseq is smaller than Obsidian, so there are fewer plugins, but the core is incredibly solid.</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Note:</strong> If you're already deep in Obsidian with V3, don't switch. Both systems work. V9 exists for people who prefer Logseq's philosophy or who are starting fresh.
+            </div>
+        </section>
+
+        <!-- SECTION 2: SETUP -->
+        <section class="section" id="setup">
+            <h2>Setup: Logseq + Claude Code</h2>
+
+            <h3>Step 1: Install Logseq</h3>
+            <ol>
+                <li>Go to <a href="https://logseq.com" target="_blank">logseq.com</a></li>
+                <li>Download the desktop app for your OS (Mac, Windows, or Linux)</li>
+                <li>Install and launch</li>
+            </ol>
+
+            <h3>Step 2: Create a New Graph</h3>
+            <ol>
+                <li>Open Logseq → Click <strong>Add a Graph</strong></li>
+                <li>Name it: <code>Career OS</code></li>
+                <li>Choose a folder location (e.g., <code>~/Documents/Career OS</code>)</li>
+                <li>Logseq automatically creates <code>pages/</code> and <code>journals/</code> folders</li>
+                <li>Don't worry about learning Logseq yet—just open it</li>
+            </ol>
+
+            <h3>Step 3: Install Claude Code</h3>
+            <p>If you haven't already:</p>
+            <div class="code-block">
+                <div class="code-label">Terminal</div>
+                <code>npm install -g @anthropic-ai/claude-code</code>
+            </div>
+
+            <h3>Step 4: Open Claude Code in Your Graph Folder</h3>
+            <div class="code-block">
+                <div class="code-label">Terminal</div>
+                <code>cd ~/Documents/Career\ OS<br>claude</code>
+            </div>
+
+            <p>Claude Code will prompt you to sign in with your Anthropic account (same as Claude.ai). Then you're ready to run prompts.</p>
+
+            <h3>Step 5: Logseq Auto-Detection</h3>
+            <p>
+                Logseq watches its graph folder for new files. When Claude Code creates new <code>.md</code> files in <code>pages/</code>, Logseq auto-detects them and adds them to your graph. No extra setup needed.
+            </p>
+
+            <div class="highlight">
+                <strong>Pro tip:</strong> Keep Logseq open while you run Claude prompts. Watch your graph build in real-time as Claude creates files.
+            </div>
+        </section>
+
+        <!-- SECTION 3: PROMPT 1 -->
+        <section class="section" id="prompt1">
+            <h2>Prompt 1 — Build your Career OS graph</h2>
+
+            <p>
+                This prompt tells Claude Code to create your entire Career OS scaffold: pages for career memory, goals, projects, story bank, and achievements. It also creates today's journal entry with initialization links.
+            </p>
+
+            <h3>What It Creates</h3>
+            <ul>
+                <li><code>pages/career-memory.md</code> — Your always-loaded memory page (background, experience, identity)</li>
+                <li><code>pages/career-goals.md</code> — Goals, targets, and growth areas</li>
+                <li><code>pages/[project-name].md</code> — One page per major project (4–6 pages suggested)</li>
+                <li><code>pages/story-bank.md</code> — A mapping of interview questions to STAR stories</li>
+                <li><code>pages/achievements.md</code> — A rolling log of wins and accomplishments</li>
+                <li><code>journals/YYYY_MM_DD.md</code> — Today's journal entry with initialization note and links</li>
+            </ul>
+
+            <h3>Logseq Format Rules</h3>
+            <p>When Claude creates files, it follows these rules:</p>
+            <ul>
+                <li><strong>Properties at the top:</strong> <code>key:: value</code> format (NOT YAML frontmatter, though Logseq accepts both)</li>
+                <li><strong>Everything is bullets:</strong> Use <code>- text</code> for bullets, indentation for hierarchy</li>
+                <li><strong>Page links:</strong> <code>[[page-name]]</code> for internal links</li>
+                <li><strong>Hashtags:</strong> <code>#leadership #data #hiring #0-to-1</code> for searchable tags</li>
+                <li><strong>Properties inside bullets:</strong> <code>Outcome:: [result]</code> for structured fields</li>
+            </ul>
+
+            <h3>The Prompt (Copy & Paste)</h3>
+            <div class="code-block">
+                <div class="code-label">Claude Code Prompt</div>
+                <code><span class="comment">// PROMPT 1: Build Career OS Graph for Logseq</span>
+
+You are building a Career OS in Logseq. Logseq is a local-first outliner where everything is a bullet point.
+
+<span class="bracket">[</span><span class="property">System prompt</span><span class="bracket">]</span>
+Create the following pages in the current directory (which is a Logseq graph with pages/ and journals/ folders):
+
+<span class="bracket">1.</span> <span class="property">pages/career-memory.md</span>
+- Type: reference page
+- Purpose: Your career identity and background
+- Format: bullets with properties
+- Include sections:
+  - <span class="property">type:: memory</span>
+  - <span class="property">tags:: career, identity</span>
+  - Current Role and Company
+  - Years of Experience
+  - Key Skills
+  - Industry/Domain
+  - Education
+  - Career Arc (bullets under each major phase)
+
+<span class="bracket">2.</span> <span class="property">pages/career-goals.md</span>
+- Include:
+  - <span class="property">type:: goals</span>
+  - <span class="property">tags:: career, planning</span>
+  - 6-month goals
+  - 1-year goals
+  - 3-year vision
+  - Each goal should have bullets for: Target Role, Company, Skills, Why
+
+<span class="bracket">3.</span> Create 4-6 project pages (one per major project):
+- Filename: <span class="property">pages/project-[slug].md</span> (e.g., pages/acme-analytics.md)
+- Properties:
+  - <span class="property">type:: project</span>
+  - <span class="property">tags:: achievement, [domain tags]</span>
+- Content structure (all as bullets):
+  - <span class="key">Project</span>:: [[Company]] | [[Role]] | Year
+  - <span class="key">Context</span>:: [situation]
+  - <span class="key">My Role</span>:: [specific responsibilities]
+  - <span class="key">What I Did</span>::
+    - [action 1]
+    - [action 2]
+    - [action 3]
+  - <span class="key">Outcome</span>:: [result with metric]
+  - <span class="key">Skills</span>:: #leadership #data #cross-functional [others]
+  - <span class="key">Interview Use</span>:: answers [[leadership]] [[impact]] questions
+
+<span class="bracket">4.</span> <span class="property">pages/story-bank.md</span>
+- A mapping of interview questions to your STAR stories
+- Format:
+  - <span class="property">type:: reference</span>
+  - <span class="property">tags:: interview, stories</span>
+  - Question sections like:
+    - <span class="key">Tell us about a time you led a team</span>::
+      - Links: [[project-name-1]] [[project-name-2]]
+      - Notes: which stories answer this question
+    - <span class="key">Tell us about a conflict you resolved</span>::
+      - Links and notes
+
+<span class="bracket">5.</span> <span class="property">pages/achievements.md</span>
+- A log of wins and accomplishments
+- Format:
+  - <span class="property">type:: log</span>
+  - <span class="property">tags:: achievement, wins</span>
+  - Each entry is a bullet with date, title, and brief description
+  - Will be filled in daily via journal entries
+
+<span class="bracket">6.</span> <span class="property">journals/TODAY.md</span> (replace TODAY with YYYY_MM_DD, e.g., 2026_04_02.md)
+- Create today's journal entry
+- Add a bullet:
+  - "Career OS initialized with Logseq + Claude Code"
+    - See: [[career-memory]] [[career-goals]] [[story-bank]]
+    - Next: add daily wins here, tag with #achievement
+
+<span class="bracket">[</span><span class="property">Format rules</span><span class="bracket">]</span>
+1. Every file starts with properties (key:: value format)
+2. All content below that is bullet-based (- text)
+3. Use [[page-name]] for links to other pages
+4. Use #hashtag for searchable tags
+5. Indent with two spaces for child bullets
+6. Properties within bullets: <span class="key">Key</span>:: value (no special formatting)
+
+<span class="bracket">[</span><span class="property">Content notes</span><span class="bracket">]</span>
+- For the projects: use REAL projects from the user's career (ask them if you need specifics)
+- For each project, extract a clear STAR story: Situation, Task, Action, Result
+- For story bank: map common interview questions to projects that answer them
+- For career memory: be specific and personal (this is their career identity)
+- For goals: be ambitious but grounded
+- For today's journal: keep it short and reference-linking; the template makes future daily entries easy
+
+<span class="bracket">[</span><span class="property">After creation</span><span class="bracket">]</span>
+Report:
+- Files created: list them with line count
+- Graph status: "Career OS graph initialized with X pages"
+- Next steps: "Use Prompt 2 for interview prep, or start journaling daily wins"</code>
+            </div>
+
+            <h3>How to Use This Prompt</h3>
+            <ol>
+                <li>Open Claude Code in your graph folder: <code>cd ~/Documents/Career\ OS && claude</code></li>
+                <li>Paste the prompt above (or a slightly customized version with your real projects)</li>
+                <li>Claude will ask clarifying questions about your career, projects, and goals</li>
+                <li>Claude Code creates all the files automatically</li>
+                <li>Watch Logseq auto-detect and load the new pages</li>
+            </ol>
+
+            <div class="highlight">
+                <strong>Customization:</strong> Before running Prompt 1, have these details ready:
+                <ul>
+                    <li>Current role and company</li>
+                    <li>4–6 major projects (with dates, outcomes, skills)</li>
+                    <li>Key career goals (6-month, 1-year, 3-year)</li>
+                    <li>Typical interview questions you'll face</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 4: PROMPT 2 -->
+        <section class="section" id="prompt2">
+            <h2>Prompt 2 — Interview Prep Pages</h2>
+
+            <p>
+                After initializing your graph, use this prompt to create targeted interview prep pages. Claude analyzes your projects and builds a prep page for a specific role and company.
+            </p>
+
+            <h3>What It Creates</h3>
+            <p>
+                One page per interview: <code>pages/interview-prep-[company]-[role].md</code>
+            </p>
+            <ul>
+                <li>Company-specific background</li>
+                <li>Role-specific talking points</li>
+                <li>Relevant projects (linked with [[project-name]])</li>
+                <li>Common questions for this role + answers tied to your stories</li>
+                <li>Gaps to close (skills they want, you're learning)</li>
+                <li>Questions to ask them</li>
+            </ul>
+
+            <h3>The Prompt (Copy & Paste)</h3>
+            <div class="code-block">
+                <div class="code-label">Claude Code Prompt</div>
+                <code><span class="comment">// PROMPT 2: Create Interview Prep Page</span>
+
+Create an interview prep page for a specific role and company.
+
+<span class="bracket">[</span><span class="property">Input</span><span class="bracket">]</span>
+- Company: [company name, e.g., "Acme Corp"]
+- Role: [job title, e.g., "Senior Data Engineer"]
+- Location: [if relevant]
+
+<span class="bracket">[</span><span class="property">File to create</span><span class="bracket">]</span>
+<span class="property">pages/interview-prep-[company-slug]-[role-slug].md</span>
+
+<span class="bracket">[</span><span class="property">Content structure</span><span class="bracket">]</span>
+- <span class="property">type:: interview-prep</span>
+- <span class="property">tags:: interview, [company-slug]</span>
+- <span class="property">date-created:: YYYY-MM-DD</span>
+- <span class="property">company:: Acme Corp</span>
+- <span class="property">role:: Senior Data Engineer</span>
+
+Company & Role Context::
+  - Company mission (1-2 bullets)
+  - Why it appeals to you (personal motivation)
+  - Role description (bullet summary)
+
+Key Talking Points::
+  - Point 1: tie to your [[relevant-project]]
+  - Point 2: tie to another project
+  - Point 3: unique value you bring
+
+Relevant Projects::
+  - [[project-name-1]] (why: addresses X skill the role needs)
+  - [[project-name-2]] (why: shows Y experience)
+
+Common Interview Questions::
+  - "Tell us about your experience with [tech/domain]"
+    - Answer approach: [brief narrative]
+    - Story: [[project-name]]
+    - Key metric: [outcome]
+  - "How do you approach [common challenge]?"
+    - Answer approach:
+    - Story: [[project-name]]
+  - [3-5 more questions relevant to the role]
+
+Skills Alignment::
+  - Skills they need (from job posting):
+    - [skill]: your level (expert/proficient/learning)
+    - [skill]: your level
+  - Gaps to mention:
+    - [skill]: "I'm learning via [project/course]"
+
+Questions to Ask Them::
+  - About the team and role
+  - About technical challenges
+  - About culture fit
+  - About growth path
+
+Preparation Checklist::
+  - [ ] Research recent company news
+  - [ ] Review job posting keyword-by-keyword
+  - [ ] Practice STAR stories (see: [[story-bank]])
+  - [ ] Prepare salary expectations
+  - [ ] Ask 3+ thoughtful questions
+
+<span class="bracket">[</span><span class="property">After creation</span><span class="bracket">]</span>
+Output:
+- File created: pages/interview-prep-[company-slug]-[role-slug].md
+- Linked X projects that are relevant
+- Ready for daily review before interviews</code>
+            </div>
+
+            <h3>Example: Running Prompt 2</h3>
+            <div class="code-block">
+                <div class="code-label">Claude Code Session</div>
+                <code><span class="bracket">&gt;</span> claude<br>
+<span class="comment"># Claude Code opens in your graph folder</span><br><br>
+<span class="bracket">&gt;</span> <span class="value">Create interview prep for OpenAI, Senior Research Engineer role</span><br><br>
+<span class="comment"># Claude asks clarifying questions about the role and your background</span><br><br>
+<span class="bracket">&gt;</span> <span class="value">I'm interested in their reasoning and scale work. I've led ML infrastructure at my current company.</span><br><br>
+<span class="comment"># Claude creates: pages/interview-prep-openai-senior-research-engineer.md</span><br>
+<span class="comment"># with sections on their recent models, your relevant projects, STAR stories, etc.</span></code>
+            </div>
+
+            <h3>Running This Regularly</h3>
+            <p>
+                Each time you're interviewing for a new role:
+            </p>
+            <ol>
+                <li>Open Claude Code: <code>claude</code></li>
+                <li>Paste Prompt 2 with company and role details</li>
+                <li>Claude creates a new interview prep page linked to your projects</li>
+                <li>Review it in Logseq before the interview</li>
+                <li>Log your interview notes in today's journal</li>
+            </ol>
+        </section>
+
+        <!-- SECTION 5: DAILY WORKFLOW -->
+        <section class="section" id="workflow">
+            <h2>The Daily Journal Workflow</h2>
+
+            <p>
+                This is where Logseq shines. Every day, you open your journal and capture career wins. This is the heart of the system.
+            </p>
+
+            <h3>Morning Ritual: Open Your Journal</h3>
+            <ol>
+                <li>Open Logseq</li>
+                <li>Click on today's date (or press <code>Ctrl+Shift+J</code> on Windows, <code>Cmd+Shift+J</code> on Mac)</li>
+                <li>You land on <code>journals/2026_04_02.md</code></li>
+            </ol>
+
+            <h3>Log a Win</h3>
+            <p>Add a bullet for anything notable that happened:</p>
+            <div class="code-block">
+                <div class="code-label">Example Journal Entry</div>
+                <code>- Won the quarterly hackathon with AI search prototype #achievement<br>
+  Context:: rapid innovation sprint, 48 hours<br>
+  Impact:: first production use of embeddings in platform<br>
+  Linked:: [[Acme Analytics]] [[Technical Leadership]]<br><br>
+- Mentored junior engineer on distributed systems #mentoring<br>
+  Time:: ~8 hours across 2 weeks<br>
+  Outcome:: engineer led first PR to scheduler refactor<br><br>
+- Presented proposal for new data pipeline architecture #leadership<br>
+  Attendees:: engineering team + product<br>
+  Next:: get feedback and build implementation plan</code>
+            </div>
+
+            <h3>Benefits of Daily Capture</h3>
+            <ul>
+                <li><strong>Freshness:</strong> You capture wins while they're vivid, not months later when interviewing</li>
+                <li><strong>Graph building:</strong> Each journal entry links to relevant projects and skills, building your graph over time</li>
+                <li><strong>Searchability:</strong> Logseq indexes all journal entries. Search "#achievement" or "interview" anytime</li>
+                <li><strong>Accountability:</strong> Seeing your wins in writing is motivating and helps you recognize your impact</li>
+                <li><strong>Interview prep:</strong> When an interview comes up, you have a ready-made bank of STAR stories from your journals</li>
+            </ul>
+
+            <h3>Weekly Review Prompt</h3>
+            <p>
+                Once a week (e.g., Friday), run this prompt to roll up your week into your Achievements page:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Claude Code Prompt (Weekly)</div>
+                <code><span class="comment">// PROMPT 3: Weekly Review</span>
+
+Read my Logseq journals from the past 7 days.
+
+<span class="bracket">[</span><span class="property">Task</span><span class="bracket">]</span>
+1. Extract all bullets tagged with #achievement
+2. For each achievement:
+   - Write a one-line summary
+   - Note the impact/metric
+   - Identify skills demonstrated
+3. Update pages/achievements.md with these entries
+4. Also check: any skills or patterns emerging?
+
+<span class="bracket">[</span><span class="property">Output format</span><span class="bracket">]</span>
+Add to pages/achievements.md as new bullets:
+- [Date]: [Achievement title] (#skill1 #skill2)<br>
+  Impact:: [metric or outcome]<br>
+  Linked:: [[project-name]] (if relevant)<br>
+  Reflection:: [your learning or growth]</code>
+            </div>
+
+            <h3>Monthly Deep Review</h3>
+            <p>
+                Once a month, spend 30 minutes reviewing your journal and updating:
+            </p>
+            <ul>
+                <li>Career Memory: any changes to skills, identity, or direction?</li>
+                <li>Career Goals: progress toward 6-month / 1-year goals?</li>
+                <li>Story Bank: discovered any new STAR stories that map to interview questions?</li>
+                <li>Projects: any new patterns or themes in what you're learning?</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Logseq's advantage:</strong> Your journal entries are searchable and linkable. You don't have to manually move things around. The outliner structure means hierarchies emerge naturally as you indent thoughts.
+            </div>
+        </section>
+
+        <!-- SECTION 6: POWER FEATURES -->
+        <section class="section" id="features">
+            <h2>Logseq Power Features</h2>
+
+            <h3>Linked References (Backlinks)</h3>
+            <p>
+                Like Obsidian, Logseq shows you where each page is linked from. Open <code>pages/leadership.md</code> and scroll to the bottom. You'll see "Linked references" showing every project page, journal entry, and interview prep that mentions leadership.
+            </p>
+
+            <h3>Queries: Show Me All #achievements</h3>
+            <p>
+                Add a simple query to your Achievement page to auto-surface tagged entries:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Logseq Query</div>
+                <code><span class="bracket">{{</span><span class="property">query</span> <span class="bracket">(</span>and <span class="bracket">(</span><span class="property">page</span> <span class="bracket">?</span><span class="property">p</span><span class="bracket">)</span> <span class="bracket">(</span><span class="property">task</span> <span class="bracket">?</span><span class="property">p</span> <span class="bracket">?</span><span class="property">tag</span><span class="bracket">)</span> <span class="bracket">(=</span> <span class="bracket">?</span><span class="property">tag</span> <span class="string">"achievement"</span><span class="bracket">))</span> <span class="bracket">}}</span></code>
+            </div>
+
+            <p>This renders all blocks tagged with #achievement across your entire graph.</p>
+
+            <h3>Graph View</h3>
+            <p>
+                Press Ctrl+G (Cmd+G on Mac) to open the Graph view. You see:
+            </p>
+            <ul>
+                <li>Your reference pages as nodes (Career Memory, Career Goals, Projects, Story Bank)</li>
+                <li>Your recent journal entries as nodes</li>
+                <li>Links between them (a project linking to a skill, an interview linking to projects)</li>
+                <li>Visual proof that your Career OS is connected</li>
+            </ul>
+
+            <h3>Flashcard Mode</h3>
+            <p>
+                Logseq can turn your bullets into spaced-repetition flashcards. Add this property to a bullet:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Example: Turn a STAR story into a card</div>
+                <code>- Tell us about a time you led a cross-functional team #interview<br>
+  card:: <br>
+  front:: Tell us about a time you led a cross-functional team<br>
+  back:: [[acme-analytics]] — led 5 engineers to ship data pipeline in 8 weeks<br>
+    Outcome:: 40% latency reduction, unblocked analytics<br>
+    Lesson:: clarity on roles, regular syncs, concrete milestones</code>
+            </div>
+
+            <p>
+                Then open Flashcard Mode and drill your STAR stories before interviews.
+            </p>
+
+            <h3>GitHub Sync (Built-in)</h3>
+            <p>
+                Logseq has native GitHub integration. Go to Settings > Sync and connect your GitHub account. Your graph automatically syncs to a private repo, giving you version control and backup.
+            </p>
+
+            <h3>TODO System</h3>
+            <p>
+                Mark bullets as TODOs:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Example</div>
+                <code>- TODO Follow up with Acme recruiter about timeline<br>
+- TODO Prep STAR story for "conflict resolution" question<br>
+- TODO Review system design patterns (interview next week)</code>
+            </div>
+
+            <p>
+                Logseq shows a TODO dashboard where you see all open tasks across your graph.
+            </p>
+
+            <h3>Page Properties & Filtering</h3>
+            <p>
+                Each page can have metadata:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Example: Interview Prep Page Properties</div>
+                <code><span class="property">type:: interview-prep</span><br>
+<span class="property">company:: OpenAI</span><br>
+<span class="property">role:: Senior Research Engineer</span><br>
+<span class="property">status:: in-progress</span><br>
+<span class="property">next-interview:: 2026-04-15</span></code>
+            </div>
+
+            <p>
+                You can then build queries that filter by these properties (e.g., "show all interview-preps with status=next-round").
+            </p>
+        </section>
+
+        <!-- SECTION 7: MAINTENANCE -->
+        <section class="section" id="maintenance">
+            <h2>Maintenance</h2>
+
+            <h3>Weekly: Review & Refactor</h3>
+            <ul>
+                <li>Scan your journal entries for the week</li>
+                <li>Do any new patterns emerge? (e.g., "I keep doing data validation work" → add a project page if you haven't)</li>
+                <li>Update your Achievements page with the week's wins</li>
+                <li>Clean up any dangling links or typos</li>
+            </ul>
+
+            <h3>Monthly: Update Career Memory & Goals</h3>
+            <ul>
+                <li>Have your skills or interests shifted?</li>
+                <li>Are you on track with your 6-month goals?</li>
+                <li>Update your career identity in Career Memory if needed</li>
+                <li>Refresh Career Goals if priorities changed</li>
+            </ul>
+
+            <h3>Quarterly: Expand Your Story Bank</h3>
+            <ul>
+                <li>Review the past 3 months of achievements</li>
+                <li>Identify new STAR stories or refined versions of old ones</li>
+                <li>Update Story Bank with new question-to-story mappings</li>
+                <li>Create new project pages if you've tackled major new work</li>
+            </ul>
+
+            <h3>Interview-Specific: Create Interview Prep Page</h3>
+            <p>
+                Each time you're serious about a role:
+            </p>
+            <ol>
+                <li>Run Prompt 2 with the company and role</li>
+                <li>Claude creates a customized interview-prep page</li>
+                <li>Review it daily for a week before your interview</li>
+                <li>Log your interview feedback in your journal afterward</li>
+            </ol>
+
+            <h3>Annual: Full Career Audit</h3>
+            <p>
+                Once a year, step back and review your entire Career OS:
+            </p>
+            <ul>
+                <li>How has your career evolved in the past 12 months?</li>
+                <li>Which projects were most impactful?</li>
+                <li>Are your skills aligned with your goals?</li>
+                <li>Do you need to refresh your project pages or career memory?</li>
+                <li>Run Prompt 1 again (or a "refresh" version) to regenerate your scaffold</li>
+            </ul>
+
+            <h3>Archiving Old Interviews</h3>
+            <p>
+                As interviews wrap up (accepted, rejected, or passed), you can move their pages to an archive section or add status tags:
+            </p>
+            <div class="code-block">
+                <div class="code-label">Example: Archiving</div>
+                <code><span class="property">status:: completed</span><br>
+<span class="property">outcome:: offer received, declined</span><br>
+<span class="property">learnings:: [reflection on the process]</span></code>
+            </div>
+
+            <p>
+                Or rename the page to <code>pages/archive/interview-prep-[company]-[role].md</code> to keep it separate.
+            </p>
+
+            <div class="highlight">
+                <strong>Logseq advantage:</strong> Even archived pages remain searchable and linked. Your graph grows, never shrinks. Everything you capture becomes part of your career history and learning.
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <h2>All Career OS Versions</h2>
+            <div class="footer-versions">
+                <div class="footer-version">
+                    <strong>V1: Manual + Claude.ai Projects</strong>
+                    <p>Copy-paste stories into Claude Projects. Foundational approach, no automation.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V2: Claude Code + VS Code</strong>
+                    <p>Claude Code writes .md files to a local folder. Manual git commits. First automated version.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V3: Obsidian + Claude Code</strong>
+                    <p>Claude Code writes directly to Obsidian vault. Page-first. Graph-based linking. Full power.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V4: OneNote + Claude.ai</strong>
+                    <p>Copy-paste from OneNote. Cloud-synced. Microsoft ecosystem alignment.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V5: Google Keep + Claude.ai</strong>
+                    <p>Quick capture in Keep. Minimal structure. Lightweight and mobile-friendly.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V6: Evernote + Claude.ai</strong>
+                    <p>Legacy Evernote notebook. Copy-paste workflow. Historical data migration.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V7: Bear + Claude.ai</strong>
+                    <p>Bear notes on Mac/iOS. Markdown-based. Hashtag tagging. Apple ecosystem.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V8: Mem.ai + Claude</strong>
+                    <p>Two-AI model system. AI-native writing. Experimental approach. Less structured.</p>
+                </div>
+                <div class="footer-version">
+                    <strong>V9: Logseq + Claude Code ← YOU ARE HERE</strong>
+                    <p>Journal-first outliner. Claude writes directly to Logseq graph. Bullet-based structure. Free and open source.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider">
+                <h3>Why This Series?</h3>
+                <p>
+                    Not everyone uses the same tools. The Career OS concept is tool-agnostic. Whether you prefer Obsidian's pages, Logseq's bullets, or the simplicity of Google Keep, the underlying structure remains: capture wins, link to stories, prepare for interviews, grow intentionally.
+                </p>
+                <p>
+                    Each version is production-ready. Pick the one that fits your workflow.
+                </p>
+            </div>
+
+            <div class="footer-divider">
+                <div class="footer-bottom">
+                    <p>
+                        Career OS guides © 2026. Built with Anthropic Claude Code.<br>
+                        All versions are free to use and adapt for your career. Choose the system that feels like home.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

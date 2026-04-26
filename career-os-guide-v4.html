@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS — OneNote + Claude</title>
+  <style>
+    :root {
+      --one: #7719AA;
+      --one-mid: #9333EA;
+      --one-light: #FAF5FF;
+      --one-dark: #4C1D95;
+      --ms-blue: #2564CF;
+      --ms-blue-light: #EFF6FF;
+      --gold: #D97706;
+      --gold-light: #FEF3C7;
+      --accent: #0F766E;
+      --accent-light: #F0FDFA;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #FAFAFA;
+      --white: #FFFFFF;
+      --green-light: #ECFDF5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(145deg, #1A0640 0%, #2E1065 45%, #1e1a4e 100%);
+      color: white; padding: 80px 24px 64px; text-align: center;
+    }
+    .hero .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; color: #DDD6FE; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 52px); font-weight: 700; line-height: 1.12; margin-bottom: 20px; max-width: 800px; margin-left: auto; margin-right: auto; }
+    .hero h1 span { color: #FCD34D; }
+    .hero .subtitle { font-size: 18px; max-width: 600px; margin: 0 auto 32px; color: #DDD6FE; line-height: 1.65; font-style: italic; }
+    .hero .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .hero .tag { background: rgba(119,25,170,0.3); border: 1px solid rgba(221,214,254,0.3); color: #DDD6FE; padding: 5px 14px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; }
+    .hero .meta { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #C4B5FD; margin-top: 8px; }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── STEP HEADER ── */
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 800; flex-shrink: 0; color: white; }
+    .sn-purple { background: var(--one); }
+    .sn-teal { background: var(--accent); }
+    .sn-blue { background: var(--ms-blue); }
+    .sn-gold { background: var(--gold); }
+
+    /* ── CALLOUTS ── */
+    .callout { border-radius: 12px; padding: 20px 24px; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65; }
+    .callout .clabel { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .callout-purple { background: var(--one-light); border-left: 4px solid var(--one); }
+    .callout-teal { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .callout-gold { background: var(--gold-light); border-left: 4px solid var(--gold); }
+    .callout-blue { background: var(--ms-blue-light); border-left: 4px solid var(--ms-blue); }
+    .callout-green { background: var(--green-light); border-left: 4px solid #10B981; }
+
+    /* ── ONENOTE DIAGRAM ── */
+    .one-diagram { background: #1A0640; border-radius: 12px; overflow: hidden; margin: 24px 0; border: 1px solid #3B1F6E; }
+    .one-titlebar { background: #7719AA; padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: white; }
+    .one-icon { width: 22px; height: 22px; background: white; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #7719AA; font-size: 13px; flex-shrink: 0; }
+    .one-body { display: grid; grid-template-columns: 190px 1fr; min-height: 240px; }
+    .one-sidebar { background: #13042A; padding: 14px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12.5px; border-right: 1px solid #2D1B69; }
+    .one-notebook { color: #DDD6FE; padding: 6px 14px; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; }
+    .one-section { padding: 6px 14px 6px 24px; color: #A78BFA; border-left: 3px solid transparent; cursor: pointer; font-size: 12px; }
+    .one-section.active { background: #2D1B69; border-left-color: #FCD34D; color: #FCD34D; }
+    .one-page-list { background: #0F0520; padding: 14px; font-family: 'Courier New', monospace; font-size: 12.5px; color: #CBD5E1; line-height: 1.85; }
+    .one-page-heading { color: #FCD34D; font-weight: 700; margin-bottom: 4px; }
+    .one-page-body { color: #94A3B8; }
+    .one-page-metric { color: #86EFAC; }
+    .one-page-tag { color: #C4B5FD; }
+
+    /* ── BIG PROMPT ── */
+    .big-prompt-wrap { border: 2px solid var(--one); border-radius: 16px; overflow: hidden; margin: 32px 0; box-shadow: 0 8px 32px rgba(119,25,170,0.15); }
+    .big-prompt-header { background: var(--one); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    .big-prompt-header .badge { background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .big-prompt-header .title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .big-prompt-body { background: #0F172A; color: #CBD5E1; padding: 28px; font-family: 'Courier New', Courier, monospace; font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; }
+    .big-prompt-body .c { color: #475569; }
+    .big-prompt-body .h { color: #FCD34D; }
+    .big-prompt-body .v { color: #86EFAC; }
+    .big-prompt-body .k { color: #C4B5FD; }
+    .big-prompt-body .p { color: #F9A8D4; }
+    .copy-hint { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #64748B; background: #0F172A; padding: 12px 24px 20px; border-top: 1px solid #1E293B; }
+
+    /* ── PROMPT CARD TEAL ── */
+    .big-prompt-wrap.teal { border-color: var(--accent); }
+    .big-prompt-wrap.teal .big-prompt-header { background: var(--accent); }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--muted); font-size: 18px; top: 7px; }
+
+    /* ── TIP ROW ── */
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    /* ── TIMELINE ── */
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num { width: 32px; height: 32px; border-radius: 50%; background: var(--one); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .tl-content { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tl-content strong { display: block; margin-bottom: 3px; }
+
+    /* ── CONCEPT GRID ── */
+    .concept-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .concept-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .concept-card .ce { font-size: 26px; margin-bottom: 8px; }
+    .concept-card h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--one); }
+    .concept-card p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+    /* ── VS TABLE ── */
+    .vs-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; }
+    .vs-table th { background: var(--text); color: white; padding: 10px 16px; text-align: left; font-size: 12px; letter-spacing: 0.5px; }
+    .vs-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+    .vs-table tr:nth-child(even) td { background: #F9FAFB; }
+    .vs-table tr:last-child td { border-bottom: none; }
+
+    /* ── TOC ── */
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--one); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+    .insight-box p { font-size: 16px; line-height: 1.7; margin-bottom: 10px; }
+    .insight-box p:last-child { margin-bottom: 0; }
+    .insight-box strong { color: #FCD34D; }
+
+    /* ── DIVIDER ── */
+    .divider { display: flex; align-items: center; gap: 12px; margin: 40px 0 32px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: var(--muted); letter-spacing: 2.5px; text-transform: uppercase; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── SECTION COLOR CHIPS ── */
+    .section-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    .chip { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; }
+    .chip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    code { background: #1E293B; color: #86EFAC; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+    footer { background: #1A0640; color: #9CA3AF; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #C4B5FD; text-decoration: none; }
+    .version-badge { display: inline-block; background: var(--one); color: white; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 20px 48px; }
+      section { padding: 40px 0; }
+      h2 { font-size: 22px; }
+      .one-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Version 4 · OneNote + Claude</div>
+  <h1>Your Career Brain Lives in <span>OneNote</span></h1>
+  <p class="subtitle">Claude reads your resume and generates every page of your Career OS. You paste it into OneNote in minutes. A second prompt preps you for any interview.</p>
+  <div class="tags">
+    <span class="tag">📓 OneNote Notebook</span>
+    <span class="tag">Works with Microsoft 365</span>
+    <span class="tag">Resume → structured notes instantly</span>
+    <span class="tag">Job link → interview prep doc</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors · Anyone who interviews</div>
+</div>
+
+<!-- ══════════ CONTAINER ══════════ -->
+<div class="container">
+
+  <div style="margin-top: 40px; margin-bottom: -10px;">
+    <span class="version-badge">Version 4</span>
+    <p style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--muted); margin-top: 8px;">
+      V1 used manual setup · V2 used Claude Code + VS Code · V3 used Obsidian · <strong>V4 uses OneNote — no terminal required. Claude generates content in the chat; you paste it into your notebook.</strong>
+    </p>
+  </div>
+
+  <div class="toc">
+    <h4>What's in this guide</h4>
+    <ol>
+      <li><a href="#why-onenote">Why OneNote works well for your Career OS</a></li>
+      <li><a href="#setup">5-minute setup: your Career OS notebook structure</a></li>
+      <li><a href="#prompt1">Prompt 1 — Build your Career OS (Claude generates, you paste)</a></li>
+      <li><a href="#prompt2">Prompt 2 — Interview prep from a job posting</a></li>
+      <li><a href="#onenote-power">Getting more from OneNote: web clipper, Teams, Outlook</a></li>
+      <li><a href="#maintenance">Keeping it current (15 min/week)</a></li>
+    </ol>
+  </div>
+
+<!-- ──────── WHY ONENOTE ──────── -->
+<section id="why-onenote">
+  <h2>Why OneNote works well for your Career OS</h2>
+
+  <p>OneNote is free, works on every device, and organizes information in a way that maps perfectly onto a Career OS: <strong>Notebooks → Sections → Pages</strong>. Think of your Career OS notebook as a binder — sections are the tabs, pages are the documents inside.</p>
+
+  <p>Unlike Obsidian (which requires Claude Code and a terminal), OneNote works entirely in the browser or the desktop app. You use Claude.ai as your AI, and it generates ready-to-paste content for each page. No code, no command line — just copy and paste.</p>
+
+  <div class="one-diagram">
+    <div class="one-titlebar">
+      <div class="one-icon">N</div>
+      <span>Career OS — OneNote</span>
+    </div>
+    <div class="one-body">
+      <div class="one-sidebar">
+        <div class="one-notebook">📓 Career OS</div>
+        <div class="one-section active">📁 Projects</div>
+        <div class="one-section">📁 Interview Prep</div>
+        <div class="one-section">📁 Achievements</div>
+        <div class="one-section">📁 Career Memory</div>
+        <div class="one-section">📁 Goals</div>
+      </div>
+      <div class="one-page-list">
+<div class="one-page-heading">📄 Mobile App Relaunch — FinTech Co</div>
+<div class="one-page-body">Situation: Legacy app had 2.1★ rating,
+40% D7 retention. Board mandated turnaround.</div>
+<br>
+<div class="one-page-heading">My Role</div>
+<div class="one-page-body">Lead PM. Owned full product cycle from
+discovery through launch.</div>
+<br>
+<div class="one-page-heading">Outcome &amp; Impact</div>
+<div class="one-page-metric">↑ 4.6★ rating · +62% D7 retention
++$3.2M ARR from new in-app purchase flow</div>
+<br>
+<div class="one-page-tag">Tags: #leadership #mobile #0-to-1</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>How this version differs from V1–V3</h3>
+
+  <table class="vs-table">
+    <thead>
+      <tr><th>Version</th><th>Where notes live</th><th>How Claude writes them</th><th>Technical level</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>V1</td><td>Local files / Claude Project</td><td>You create files manually from templates</td><td>No code</td></tr>
+      <tr><td>V2</td><td>Local folder</td><td>Claude Code writes files via terminal</td><td>Terminal required</td></tr>
+      <tr><td>V3</td><td>Obsidian vault</td><td>Claude Code writes markdown directly to vault</td><td>Terminal required</td></tr>
+      <tr><td><strong>V4</strong></td><td><strong>OneNote notebook</strong></td><td><strong>Claude generates content → you paste into pages</strong></td><td><strong>No code, no terminal</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="concept-row">
+    <div class="concept-card">
+      <div class="ce">🆓</div>
+      <h4>Completely free</h4>
+      <p>OneNote is free with any Microsoft account. No subscription needed for the core features used in this system.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">📱</div>
+      <h4>Every device</h4>
+      <p>Mac, Windows, iOS, Android, web. Your career notes are synced and accessible everywhere via OneDrive.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🖼️</div>
+      <h4>Rich content</h4>
+      <p>Tables, images, audio, handwritten notes, web clippings — OneNote handles more than any markdown app.</p>
+    </div>
+    <div class="concept-card">
+      <div class="ce">🏢</div>
+      <h4>Microsoft 365 ready</h4>
+      <p>If your company uses Teams or Outlook, your Career OS can link directly to meetings and emails.</p>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <p><strong>The intelligence layer is the same as V1–V3 — only the note storage changes.</strong> Claude still reads your resume, populates every section, and creates interview prep grounded in your actual career history. The difference is that instead of files appearing in a folder or vault, Claude writes everything in the chat — and you paste it into OneNote pages. It takes about 5 minutes to populate your whole notebook.</p>
+  </div>
+</section>
+
+<!-- ──────── SETUP ──────── -->
+<section id="setup">
+  <div class="step-header">
+    <div class="step-number sn-blue">⚙</div>
+    <h2 style="margin:0;">5-minute setup: your Career OS notebook structure</h2>
+  </div>
+
+  <h3>1 — Get OneNote (1 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>onenote.com</strong> and sign in with a free Microsoft account (or use an existing work/school account)</li>
+    <li>Or download the OneNote desktop app from the Microsoft Store (Windows) or the App Store (Mac)</li>
+    <li>OneNote opens to your existing notebooks. You'll create a new one in the next step.</li>
+  </ul>
+
+  <h3>2 — Create your Career OS notebook (2 min)</h3>
+  <ul class="checklist">
+    <li>Click <strong>+ New Notebook</strong> (in the left sidebar) and name it <strong>Career OS</strong></li>
+    <li>Inside the notebook, create these five sections by clicking <strong>+ Add Section</strong>:</li>
+    <li>Section 1: <strong>Projects</strong></li>
+    <li>Section 2: <strong>Interview Prep</strong></li>
+    <li>Section 3: <strong>Achievements</strong></li>
+    <li>Section 4: <strong>Career Memory</strong></li>
+    <li>Section 5: <strong>Goals</strong></li>
+  </ul>
+
+  <div class="callout callout-purple">
+    <span class="clabel">📓 Notebook structure tip</span>
+    Color-code your sections for quick scanning. Right-click any section tab → Section Color. Suggested: Projects = blue, Interview Prep = green, Achievements = gold, Career Memory = purple, Goals = orange.
+  </div>
+
+  <h3>3 — Set up Claude.ai (2 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>claude.ai</strong> and sign in (free account works; Claude Pro gives longer responses)</li>
+    <li>Click <strong>Projects</strong> in the left sidebar → <strong>New Project</strong> → name it <strong>Career Intelligence OS</strong></li>
+    <li>In the Project instructions box, paste the system prompt below</li>
+    <li>Upload your resume as a PDF or paste it as text in the Project's file section</li>
+  </ul>
+
+  <div class="big-prompt-wrap" style="border-color: var(--ms-blue);">
+    <div class="big-prompt-header" style="background: var(--ms-blue);">
+      <span class="badge">System Prompt</span>
+      <span class="title">Paste this into your Claude Project instructions</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence Assistant for my OneNote Career OS.</span>
+<span class="h">You have access to my resume and career history in this Project.</span>
+
+<span class="k">Your rules:</span>
+<span class="v">- Always ground answers in my actual projects — never invent examples</span>
+<span class="v">- Format interview answers in STAR (Situation, Task, Action, Result)</span>
+<span class="v">- Be specific — include metrics and numbers from my real work</span>
+<span class="v">- Format all output for OneNote: use clear headings, tables, and bullet</span>
+<span class="v">  points — not markdown symbols like ** or ##</span>
+<span class="v">- Keep spoken interview answers to 2–3 minutes when read aloud</span>
+<span class="v">- Tell me which project you're drawing from at the start of each answer</span>
+<span class="v">- When generating page content, clearly label each section so I know</span>
+<span class="v">  exactly which OneNote page each block belongs to</span></div>
+    <div class="copy-hint">↑ Paste this in Claude Project → Instructions → Save</div>
+  </div>
+
+  <div class="callout callout-green">
+    <span class="clabel">✅ Ready when</span>
+    Your OneNote notebook has five sections. Your Claude Project has the system prompt above and your resume uploaded. Now use Prompt 1 below to generate your entire Career OS in one go.
+  </div>
+</section>
+
+<!-- ──────── PROMPT 1 ──────── -->
+<section id="prompt1">
+  <div class="step-header">
+    <div class="step-number sn-purple">1</div>
+    <h2 style="margin:0;">Prompt 1 — Build your Career OS</h2>
+  </div>
+
+  <p>Paste this into your Claude Project (in a new conversation). Claude will ask about your career, then generate formatted content for each section of your OneNote notebook — one block at a time. Copy each block into the matching OneNote section.</p>
+
+  <div class="big-prompt-wrap">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 1</span>
+      <span class="title">Career OS Kickoff — paste into your Claude Project conversation</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence AI. We're building my Career OS together</span>
+<span class="h">inside Microsoft OneNote. You will generate all the content; I will</span>
+<span class="h">copy it into the right sections of my notebook.</span>
+
+<span class="k">## Your dual role</span>
+<span class="c">You are BOTH:</span>
+<span class="v">1. My career coach — teaching me what each part of this system does</span>
+<span class="v">   and why it matters for interviews</span>
+<span class="v">2. My content generator — writing ready-to-paste OneNote page content</span>
+<span class="v">   directly from my resume and career history</span>
+
+<span class="k">## How to format your output</span>
+<span class="v">- Use clear, readable headings (bold text, not # symbols)</span>
+<span class="v">- Use bullet points and tables — OneNote renders these beautifully</span>
+<span class="v">- Label each content block clearly: "PASTE THIS INTO: Projects → [name]"</span>
+<span class="v">- Keep each page focused — one project or topic per page</span>
+<span class="v">- Do NOT use markdown hashtags, asterisks, or code fences</span>
+
+<span class="k">## The 7-step session sequence</span>
+
+<span class="h">STEP 1 — Orientation (teach me)</span>
+<span class="v">Briefly explain what a Career OS is and why it transforms interview prep.</span>
+<span class="v">One paragraph. Then ask: "Ready to start? Paste your resume or tell me</span>
+<span class="v">about your background and I'll ask questions to fill in the gaps."</span>
+
+<span class="h">STEP 2 — Career Memory page (Career Memory section)</span>
+<span class="v">Generate a "Career Memory" page for my OneNote Career Memory section.</span>
+<span class="v">This is the single page I'll always share with Claude before any career</span>
+<span class="v">conversation so it knows who I am instantly. Include:</span>
+<span class="v">  • Name, current role, years of experience</span>
+<span class="v">  • Top 3 professional strengths (with one-line evidence for each)</span>
+<span class="v">  • Career narrative (2–3 sentences: where I've been, where I'm going)</span>
+<span class="v">  • Industries and domains I've worked in</span>
+<span class="v">  • Most common interview topics for my profile</span>
+<span class="v">Label clearly: "PASTE INTO: Career Memory section → New Page: CAREER MEMORY"</span>
+
+<span class="h">STEP 3 — Goals page (Goals section)</span>
+<span class="v">Ask me: "What are your career goals for the next 1–2 years? What types</span>
+<span class="v">of roles are you targeting, and why now?" Then generate a Goals page.</span>
+<span class="v">Include: target roles, target companies (if known), why this direction,</span>
+<span class="v">skills I want to develop, what I'm moving toward vs. moving away from.</span>
+<span class="v">Label: "PASTE INTO: Goals section → New Page: CAREER GOALS"</span>
+
+<span class="h">STEP 4 — Project pages (Projects section)</span>
+<span class="v">For each significant project in my background, generate a OneNote page.</span>
+<span class="v">Each page should follow this structure:</span>
+<span class="v">  Project Name | Company | Year</span>
+<span class="v">  ─────────────────────────────</span>
+<span class="v">  Context: [situation and why it mattered]</span>
+<span class="v">  My Role: [specific responsibilities]</span>
+<span class="v">  What I Did: [key actions and decisions]</span>
+<span class="v">  Outcome: [results with metrics]</span>
+<span class="v">  Skills Demonstrated: [bullet list]</span>
+<span class="v">  Interview Uses: [which interview questions this story answers]</span>
+<span class="v">  Retrospective: [what I'd do differently]</span>
+<span class="v">Aim for 4–6 project pages. Ask me clarifying questions if metrics are missing.</span>
+<span class="v">Label each: "PASTE INTO: Projects section → New Page: [Project Name]"</span>
+
+<span class="h">STEP 5 — Achievements table (Achievements section)</span>
+<span class="v">Generate a single "Achievements Log" page with a table:</span>
+<span class="v">  | Achievement | Metric | Context | Quarter |</span>
+<span class="v">List 8–12 specific wins from my career. Include quantified results.</span>
+<span class="v">Label: "PASTE INTO: Achievements section → New Page: ACHIEVEMENTS LOG"</span>
+
+<span class="h">STEP 6 — Interview story bank (Projects section)</span>
+<span class="v">Create a "Story Bank" page — a quick-reference table:</span>
+<span class="v">  | Interview Question | Best Project to Use | One-line Summary |</span>
+<span class="v">Cover: leadership, conflict, failure, data-driven decision, ambiguity,</span>
+<span class="v">collaboration, prioritization, customer obsession, scale, 0→1 building.</span>
+<span class="v">Label: "PASTE INTO: Projects section → New Page: STORY BANK"</span>
+
+<span class="h">STEP 7 — Readiness snapshot</span>
+<span class="v">After all pages are generated, give me a readiness snapshot:</span>
+<span class="v">  • Strongest stories (top 3 with why)  </span>
+<span class="v">  • Coverage gaps (which interview categories have weak coverage)</span>
+<span class="v">  • One thing to do this week to strengthen the system</span>
+
+<span class="c">────────────────────────────────────</span>
+<span class="c">Work through one step at a time. Pause after each step to let me copy</span>
+<span class="c">the content into OneNote before generating the next section.</span>
+<span class="c">Always explain what you're doing and why — this is a learning experience,</span>
+<span class="c">not just a content dump.</span>
+<span class="c">Start with Step 1 now.</span></div>
+    <div class="copy-hint">↑ Paste into a new conversation in your Claude Project. Have your resume ready to share when Claude asks.</div>
+  </div>
+
+  <div class="callout callout-gold">
+    <span class="clabel">💡 Pro tip — paste as you go</span>
+    Claude generates content one section at a time and waits for you before continuing. After each block appears, open your OneNote notebook, navigate to the right section, create a new page, and paste the content. This takes about 30 seconds per page. The whole system is populated in under 30 minutes.
+  </div>
+</section>
+
+<!-- ──────── PROMPT 2 ──────── -->
+<section id="prompt2">
+  <div class="step-header">
+    <div class="step-number sn-teal">2</div>
+    <h2 style="margin:0;">Prompt 2 — Interview prep from a job posting</h2>
+  </div>
+
+  <p>When you have an interview coming up, paste this into your Claude Project — along with the job description (copy-paste the full text from the job posting, or clip it with the OneNote Web Clipper first). Claude generates a complete prep page you can paste into your Interview Prep section.</p>
+
+  <div class="big-prompt-wrap teal">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 2</span>
+      <span class="title">Interview Prep Generator — paste into your Claude Project</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">I have an interview coming up. Generate a complete prep page for my</span>
+<span class="h">OneNote Interview Prep section, grounded entirely in my actual career</span>
+<span class="h">history from this Project.</span>
+
+<span class="k">## Interview details</span>
+<span class="p">Company: [company name]
+Role: [exact job title]
+Interview type: [recruiter screen / hiring manager / panel / executive / case / technical]
+Interviewer name + title (if known): [e.g. "Sarah Chen, VP of Product"]
+Interview date: [date]
+Job posting: [paste the full job description below, or describe the role]</span>
+
+<span class="k">## What to generate</span>
+<span class="v">Format everything for OneNote (no markdown symbols).</span>
+<span class="v">Label the whole output: "PASTE INTO: Interview Prep → New Page: [Company] — [Role] Prep"</span>
+
+<span class="v">Include these sections on the page:</span>
+
+<span class="h">1. Role snapshot</span>
+<span class="v">   What this company/role actually needs (2–3 bullet points)</span>
+<span class="v">   What the interviewer likely cares most about given their title</span>
+
+<span class="h">2. My readiness score</span>
+<span class="v">   For each key requirement in the JD, rate my fit: Strong / Moderate / Gap</span>
+<span class="v">   Format as a table: | Requirement | My Fit | Evidence from my background |</span>
+
+<span class="h">3. Top 5 questions I'll likely be asked</span>
+<span class="v">   For each: the question → my best STAR answer drawn from real projects</span>
+<span class="v">   → which project I'm using → what metric to lead with</span>
+
+<span class="h">4. My 3 strongest stories for this role</span>
+<span class="v">   The top 3 projects from my background that are most relevant.</span>
+<span class="v">   One paragraph each: why this story, what to emphasize, key metric.</span>
+
+<span class="h">5. Gaps to address</span>
+<span class="v">   Table: | Gap | How to reframe or neutralize it in the interview |</span>
+
+<span class="h">6. Questions to ask them</span>
+<span class="v">   5 smart questions based on the role and company (not generic).</span>
+<span class="v">   Calibrated to the interview type — executive interviews need different</span>
+<span class="v">   questions than recruiter screens.</span>
+
+<span class="h">7. Red flags to neutralize</span>
+<span class="v">   Any parts of my background that might raise concerns for this specific</span>
+<span class="v">   role, with honest coaching on how to handle them proactively.</span>
+
+<span class="h">8. One-page cheat sheet</span>
+<span class="v">   A compact summary I can glance at 10 minutes before the interview.</span>
+<span class="v">   Bullet points only. Fits in one OneNote page.</span></div>
+    <div class="copy-hint">↑ Fill in the interview details at the top. Paste the full job description below the prompt. Claude will generate a complete prep page calibrated to your actual background.</div>
+  </div>
+
+  <div class="callout callout-blue">
+    <span class="clabel">📎 Tip — use the OneNote Web Clipper</span>
+    Install the free <strong>OneNote Web Clipper</strong> browser extension. When you find a job posting, clip it to your Interview Prep section first — it captures the full page with formatting. Then copy the text and paste it into Prompt 2.
+  </div>
+</section>
+
+<!-- ──────── ONENOTE POWER ──────── -->
+<section id="onenote-power">
+  <div class="step-header">
+    <div class="step-number sn-gold">★</div>
+    <h2 style="margin:0;">Getting more from OneNote</h2>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📎</div>
+    <div>
+      <strong>OneNote Web Clipper</strong><br>
+      Install the free browser extension. Clip full job postings, company pages, or LinkedIn profiles directly into your Interview Prep section. The clipper preserves text, images, and layout — way faster than copy-paste.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">💬</div>
+    <div>
+      <strong>Teams integration</strong><br>
+      If you use Microsoft Teams, you can add your Career OS notebook as a tab in any channel or private chat. Quick-access your career notes without switching apps.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📧</div>
+    <div>
+      <strong>Send to OneNote from Outlook</strong><br>
+      When a recruiter emails you a job description or interview confirmation, click <strong>Send to OneNote</strong> directly from Outlook. It lands in your Interview Prep section automatically.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🎙️</div>
+    <div>
+      <strong>Audio notes on mobile</strong><br>
+      After an interview, open the OneNote mobile app and tap the microphone. Record a 2-minute debrief while your memory is fresh. OneNote stores the audio and can transcribe it — Claude can then help you identify patterns across all your interview debriefs.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🔍</div>
+    <div>
+      <strong>Search across your whole notebook</strong><br>
+      OneNote's search (Ctrl+E / Cmd+E) scans every page including handwritten notes and text inside images. Type "leadership" and every project page that mentions leadership surfaces instantly.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🏷️</div>
+    <div>
+      <strong>OneNote Tags</strong><br>
+      Use built-in tags (Home → Tags) to mark key lines. Tag interview answers with "Important" (★), skills to develop with "Remember for later", and active opportunities with a custom "Active Interview" tag. Filter by tags under <strong>Find Tags</strong>.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📊</div>
+    <div>
+      <strong>Tables for readiness tracking</strong><br>
+      OneNote's table feature is excellent for tracking your interview pipeline. Create a page in Interview Prep called "Pipeline" with columns: Company | Role | Stage | Date | Prep Done? | Notes.
+    </div>
+  </div>
+</section>
+
+<!-- ──────── MAINTENANCE ──────── -->
+<section id="maintenance">
+  <div class="step-header">
+    <div class="step-number sn-teal">↻</div>
+    <h2 style="margin:0;">Keeping it current (15 min/week)</h2>
+  </div>
+
+  <p>Your Career OS is only as useful as it is current. A quick Friday routine keeps it sharp.</p>
+
+  <div class="tl-item">
+    <div class="tl-num">1</div>
+    <div class="tl-content"><strong>Every Friday (5 min) — capture wins</strong> Add a bullet to your Achievements Log for anything notable this week: a decision you made, a metric that moved, a piece of feedback you received. Don't wait for quarterly reviews to remember what you did.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">2</div>
+    <div class="tl-content"><strong>After any significant project (15 min) — add a project page</strong> Open a new page in your Projects section and fill in the template with Claude's help: paste the context, ask Claude to suggest the STAR framing and metrics to highlight.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">3</div>
+    <div class="tl-content"><strong>After each interview (10 min) — debrief</strong> Open the interview prep page you created and add a "Post-interview debrief" section: what questions came up, how your answers landed, what you'd change. These notes are invaluable for your next round.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">4</div>
+    <div class="tl-content"><strong>Quarterly (30 min) — refresh Career Memory</strong> Ask Claude to re-read your latest projects and rewrite your Career Memory page. Your narrative changes as you grow — make sure your AI context reflects who you are now, not who you were six months ago.</div>
+  </div>
+
+  <div class="callout callout-purple">
+    <span class="clabel">💬 Maintenance prompt</span>
+    <em>"Read my Career Memory page and my Projects section. What's the most compelling career narrative you can construct from these? What should I update to better position myself for [target role]?"</em>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <div class="version-badge">Version 4 of 7+</div>
+  <p>Career Intelligence OS · OneNote Edition</p>
+  <p style="margin-top: 12px;">
+    <a href="career-os-guide-v1.html">V1 — Manual Setup</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v2.html">V2 — Claude Code + VS Code</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v3.html">V3 — Obsidian</a> &nbsp;·&nbsp;
+    <strong style="color: white;">V4 — OneNote</strong> &nbsp;·&nbsp;
+    <a href="career-os-guide-v5.html">V5 — Google Keep →</a>
+  </p>
+  <p style="margin-top: 16px; font-size: 13px; color: #6B7280;">Inspired by "How to Build AI Product Sense" by Tal Raviv &amp; Aman Khan (Lenny's Newsletter) · Adapted for Claude + OneNote</p>
+</footer>
+
+</body>
+</html>

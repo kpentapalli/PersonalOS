@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Career Intelligence OS — Google Keep + Claude</title>
+  <style>
+    :root {
+      --keep-yellow: #FBBC04;
+      --keep-blue: #4285F4;
+      --keep-green: #34A853;
+      --keep-red: #EA4335;
+      --keep-teal: #00BCD4;
+      --keep-purple: #9C27B0;
+      --keep-dark: #1A1A2E;
+      --gold: #D97706;
+      --gold-light: #FEF3C7;
+      --accent: #0F766E;
+      --accent-light: #F0FDFA;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --bg: #FAFAFA;
+      --white: #FFFFFF;
+      --green-light: #ECFDF5;
+      --blue-light: #EFF6FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(145deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+      color: white; padding: 80px 24px 64px; text-align: center;
+    }
+    .hero .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; color: #FBBC04; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 52px); font-weight: 700; line-height: 1.12; margin-bottom: 20px; max-width: 800px; margin-left: auto; margin-right: auto; }
+    .hero h1 span { color: #FBBC04; }
+    .hero .subtitle { font-size: 18px; max-width: 640px; margin: 0 auto 32px; color: #CBD5E1; line-height: 1.65; font-style: italic; }
+    .hero .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .hero .tag { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E2E8F0; padding: 5px 14px; border-radius: 999px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; }
+    .hero .meta { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #94A3B8; margin-top: 8px; }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; line-height: 1.25; }
+    h3 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; margin: 32px 0 10px; }
+    p { margin-bottom: 16px; font-size: 17px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── STEP HEADER ── */
+    .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .step-number { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 800; flex-shrink: 0; color: white; }
+    .sn-yellow { background: var(--keep-yellow); color: #1A1A2E; }
+    .sn-blue { background: var(--keep-blue); }
+    .sn-green { background: var(--keep-green); }
+    .sn-teal { background: var(--accent); }
+
+    /* ── CALLOUTS ── */
+    .callout { border-radius: 12px; padding: 20px 24px; margin: 24px 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.65; }
+    .callout .clabel { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .callout-yellow { background: #FFFDE7; border-left: 4px solid var(--keep-yellow); }
+    .callout-blue { background: var(--blue-light); border-left: 4px solid var(--keep-blue); }
+    .callout-green { background: var(--green-light); border-left: 4px solid var(--keep-green); }
+    .callout-teal { background: var(--accent-light); border-left: 4px solid var(--accent); }
+    .callout-gold { background: var(--gold-light); border-left: 4px solid var(--gold); }
+    .callout-red { background: #FEF2F2; border-left: 4px solid var(--keep-red); }
+
+    /* ── KEEP NOTE MOCKUP ── */
+    .keep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .keep-note { border-radius: 10px; padding: 16px; font-family: 'Helvetica Neue', Arial, sans-serif; border: 1px solid; position: relative; }
+    .keep-note-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .keep-note-body { font-size: 12.5px; line-height: 1.6; }
+    .keep-note-label { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-top: 10px; font-weight: 600; }
+    .kn-yellow { background: #FFFDE7; border-color: #F9A825; }
+    .kn-blue { background: #E3F2FD; border-color: #1565C0; }
+    .kn-green { background: #E8F5E9; border-color: #2E7D32; }
+    .kn-teal { background: #E0F7FA; border-color: #00838F; }
+    .kn-red { background: #FFF3E0; border-color: #BF360C; }
+    .kn-purple { background: #F3E5F5; border-color: #6A1B9A; }
+
+    /* ── BIG PROMPT ── */
+    .big-prompt-wrap { border: 2px solid var(--keep-blue); border-radius: 16px; overflow: hidden; margin: 32px 0; box-shadow: 0 8px 32px rgba(66,133,244,0.15); }
+    .big-prompt-header { background: var(--keep-blue); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    .big-prompt-header .badge { background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .big-prompt-header .title { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .big-prompt-body { background: #0F172A; color: #CBD5E1; padding: 28px; font-family: 'Courier New', Courier, monospace; font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; }
+    .big-prompt-body .c { color: #475569; }
+    .big-prompt-body .h { color: #FCD34D; }
+    .big-prompt-body .v { color: #86EFAC; }
+    .big-prompt-body .k { color: #93C5FD; }
+    .big-prompt-body .p { color: #F9A8D4; }
+    .copy-hint { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #64748B; background: #0F172A; padding: 12px 24px 20px; border-top: 1px solid #1E293B; }
+
+    .big-prompt-wrap.green { border-color: var(--keep-green); }
+    .big-prompt-wrap.green .big-prompt-header { background: var(--keep-green); }
+
+    /* ── SYSTEM PROMPT WRAP ── */
+    .big-prompt-wrap.sys { border-color: #6B7280; }
+    .big-prompt-wrap.sys .big-prompt-header { background: #374151; }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; margin: 20px 0; }
+    .checklist li { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; padding: 9px 0 9px 36px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55; }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--muted); font-size: 18px; top: 7px; }
+
+    /* ── TIP ROW ── */
+    .tip-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    /* ── TIMELINE ── */
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num { width: 32px; height: 32px; border-radius: 50%; background: var(--keep-blue); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .tl-content { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .tl-content strong { display: block; margin-bottom: 3px; }
+
+    /* ── COLOR GUIDE ── */
+    .color-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 24px 0; }
+    .cg-item { border-radius: 10px; padding: 14px; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .cg-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .cg-desc { font-size: 13px; line-height: 1.5; }
+
+    /* ── TOC ── */
+    .toc { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin: 36px 0; }
+    .toc h4 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; }
+    .toc li { padding: 5px 0; }
+    .toc a { color: var(--keep-blue); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+    .insight-box p { font-size: 16px; line-height: 1.7; margin-bottom: 10px; }
+    .insight-box p:last-child { margin-bottom: 0; }
+    .insight-box strong { color: #FBBC04; }
+
+    code { background: #1E293B; color: #86EFAC; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+    footer { background: #1A1A2E; color: #9CA3AF; text-align: center; padding: 48px 24px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.7; }
+    footer a { color: #93C5FD; text-decoration: none; }
+    .version-badge { display: inline-block; background: var(--keep-blue); color: white; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 20px 48px; }
+      section { padding: 40px 0; }
+      h2 { font-size: 22px; }
+      .keep-grid { grid-template-columns: 1fr 1fr; }
+      .color-guide { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="eyebrow">Career Intelligence OS · Version 5 · Google Keep + Claude</div>
+  <h1>Your Career Capture Layer:<br><span>Google Keep + Claude</span></h1>
+  <p class="subtitle">Google Keep is the fastest way to capture career wins on your phone. Pair it with Claude.ai and a smart label system to turn quick notes into interview-ready stories.</p>
+  <div class="tags">
+    <span class="tag">📱 Mobile-first capture</span>
+    <span class="tag">Works with Google Workspace</span>
+    <span class="tag">Voice-to-note on any device</span>
+    <span class="tag">Labels + color coding</span>
+  </div>
+  <div class="meta">For PMs · Engineers · Managers · Directors · Anyone who interviews</div>
+</div>
+
+<!-- ══════════ CONTAINER ══════════ -->
+<div class="container">
+
+  <div style="margin-top: 40px; margin-bottom: -10px;">
+    <span class="version-badge">Version 5</span>
+    <p style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--muted); margin-top: 8px;">
+      V1 manual · V2 Claude Code · V3 Obsidian · V4 OneNote · <strong>V5 uses Google Keep — the fastest capture layer for capturing wins on the go, paired with Claude for interview prep.</strong>
+    </p>
+  </div>
+
+  <div class="toc">
+    <h4>What's in this guide</h4>
+    <ol>
+      <li><a href="#keep-honest">Honest: what Keep is great at (and what it isn't)</a></li>
+      <li><a href="#setup">5-minute setup: label system and color coding</a></li>
+      <li><a href="#prompt1">Prompt 1 — Populate your Career Memory note and project notes</a></li>
+      <li><a href="#prompt2">Prompt 2 — Interview prep note from a job posting</a></li>
+      <li><a href="#keep-power">Getting more from Keep: voice capture, reminders, Google Docs pairing</a></li>
+      <li><a href="#when-to-upgrade">When to graduate to a more powerful system</a></li>
+    </ol>
+  </div>
+
+<!-- ──────── HONEST KEEP ──────── -->
+<section id="keep-honest">
+  <h2>Let's be honest about what Google Keep is great at</h2>
+
+  <p>Google Keep is one of the most popular note apps in the world — and for good reason. It's fast, it's everywhere, and it has the best mobile capture experience of any app on this list. The moment you have a win at work, you can open Keep, speak a sentence, and it's saved. That's genuinely powerful.</p>
+
+  <p>But Keep is a <strong>capture tool</strong>, not a knowledge base. Notes in Keep are intentionally short, flat, and unstructured. There's no hierarchy, no markdown, no linked notes, no full-page documents. If you try to build a deep career knowledge base inside Keep alone, you'll hit its limits quickly.</p>
+
+  <p>This guide uses Keep for what it's actually best at — <strong>fast capture of career moments as they happen</strong> — and pairs it with Claude.ai for the synthesis and interview prep work. Think of Keep as your career "inbox" and Claude as the analyst who turns your raw notes into interview-ready stories.</p>
+
+  <div class="insight-box">
+    <p><strong>The Keep Career OS in one sentence:</strong> You capture wins and thoughts in Keep the moment they happen (phone, voice, or web). When an interview comes up, you share your Keep notes with Claude and it synthesizes everything into a complete prep document.</p>
+    <p><strong>Best for:</strong> People who are actively working and want to capture career moments in real-time, without switching to a more complex tool. Especially strong if you already live in Google Workspace.</p>
+  </div>
+
+  <h3>How Keep fits into the Career OS compared to other versions</h3>
+
+  <div class="keep-grid">
+    <div class="keep-note kn-yellow">
+      <div class="keep-note-title">📱 Keep's superpower</div>
+      <div class="keep-note-body">Voice-to-note on mobile. Tap the mic, say "Just launched checkout redesign — 12% conversion lift, 3 weeks early" and it's saved.</div>
+      <div class="keep-note-label" style="background: #F9A825; color: white;">Capture</div>
+    </div>
+    <div class="keep-note kn-blue">
+      <div class="keep-note-title">🤝 Claude's role</div>
+      <div class="keep-note-body">Synthesizes your Keep notes into STAR stories, interview answers, and a full career narrative when you need it.</div>
+      <div class="keep-note-label" style="background: #1565C0; color: white;">Synthesis</div>
+    </div>
+    <div class="keep-note kn-green">
+      <div class="keep-note-title">🔗 Google Docs pairing</div>
+      <div class="keep-note-body">For deep prep documents, export Keep notes to Google Docs (built-in feature). Docs handles long-form content; Keep handles quick capture.</div>
+      <div class="keep-note-label" style="background: #2E7D32; color: white;">Depth</div>
+    </div>
+    <div class="keep-note kn-teal">
+      <div class="keep-note-title">🔔 Smart reminders</div>
+      <div class="keep-note-body">Set a Keep reminder every Friday: "Update career wins." 5 minutes of weekly capture means you'll never forget what you did this year.</div>
+      <div class="keep-note-label" style="background: #00838F; color: white;">Habit</div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────── SETUP ──────── -->
+<section id="setup">
+  <div class="step-header">
+    <div class="step-number sn-yellow">⚙</div>
+    <h2 style="margin:0;">5-minute setup: label and color system</h2>
+  </div>
+
+  <p>Google Keep organizes notes through two tools: <strong>labels</strong> (like folders) and <strong>colors</strong> (visual categories). Set these up once and your Career OS is instantly navigable.</p>
+
+  <h3>Step 1 — Create your labels (2 min)</h3>
+  <ul class="checklist">
+    <li>Open <strong>keep.google.com</strong> or the Keep app on your phone</li>
+    <li>Click the <strong>☰ menu → Edit labels → + Create label</strong></li>
+    <li>Create these five labels: <strong>Career OS</strong>, <strong>Projects</strong>, <strong>Interview Prep</strong>, <strong>Achievements</strong>, <strong>Goals</strong></li>
+    <li>Every Career OS note should get the <strong>Career OS</strong> label plus one specific label (e.g., Career OS + Projects)</li>
+  </ul>
+
+  <h3>Step 2 — Your color coding guide (1 min)</h3>
+  <p>Right-click any note → pick a color. Use colors consistently so you can scan your Career OS at a glance.</p>
+
+  <div class="color-guide">
+    <div class="cg-item" style="background: #FFFDE7; border: 1px solid #F9A825;">
+      <div class="cg-label" style="color: #F57F17;">🟡 Yellow</div>
+      <div class="cg-desc">Career Memory — your master "who I am" note. Always pinned.</div>
+    </div>
+    <div class="cg-item" style="background: #E3F2FD; border: 1px solid #1565C0;">
+      <div class="cg-label" style="color: #0D47A1;">🔵 Blue</div>
+      <div class="cg-desc">Projects — one note per significant work project.</div>
+    </div>
+    <div class="cg-item" style="background: #E8F5E9; border: 1px solid #2E7D32;">
+      <div class="cg-label" style="color: #1B5E20;">🟢 Green</div>
+      <div class="cg-desc">Achievements — quick wins, metrics, feedback captured in real-time.</div>
+    </div>
+    <div class="cg-item" style="background: #FFF3E0; border: 1px solid #BF360C;">
+      <div class="cg-label" style="color: #BF360C;">🟠 Orange</div>
+      <div class="cg-desc">Active interviews — currently in-progress job opportunities.</div>
+    </div>
+    <div class="cg-item" style="background: #F3E5F5; border: 1px solid #6A1B9A;">
+      <div class="cg-label" style="color: #6A1B9A;">🟣 Purple</div>
+      <div class="cg-desc">Goals and aspirations — where I'm heading and why.</div>
+    </div>
+    <div class="cg-item" style="background: #E0F7FA; border: 1px solid #00838F;">
+      <div class="cg-label" style="color: #00838F;">🔵 Teal</div>
+      <div class="cg-desc">Completed interviews — post-interview debriefs and learnings.</div>
+    </div>
+  </div>
+
+  <h3>Step 3 — Set up your Claude.ai Project (2 min)</h3>
+  <ul class="checklist">
+    <li>Go to <strong>claude.ai → Projects → New Project</strong> → name it <strong>Career Intelligence OS</strong></li>
+    <li>Paste the system prompt below into the Project instructions</li>
+    <li>Upload your resume (PDF or paste as text)</li>
+    <li>When you use Prompt 1, you'll also paste your Keep notes directly into the conversation</li>
+  </ul>
+
+  <div class="big-prompt-wrap sys">
+    <div class="big-prompt-header">
+      <span class="badge">System Prompt</span>
+      <span class="title">Paste into Claude Project instructions</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence Assistant.</span>
+<span class="h">I use Google Keep to capture career notes on my phone and desktop.</span>
+<span class="h">You have my resume in this Project and I will share my Keep notes</span>
+<span class="h">in our conversations when needed.</span>
+
+<span class="k">Your rules:</span>
+<span class="v">- Always ground answers in my actual career history — never invent examples</span>
+<span class="v">- Format interview answers in STAR (Situation, Task, Action, Result)</span>
+<span class="v">- Be specific — include metrics and numbers from my real work</span>
+<span class="v">- Keep answers to 2–3 minutes when spoken aloud</span>
+<span class="v">- When I share raw Keep notes, treat them as memory prompts —</span>
+<span class="v">  ask me follow-up questions to fill in gaps before generating answers</span>
+<span class="v">- Format output for Google Keep notes: short, scannable, bullet-point</span>
+<span class="v">  friendly — avoid long paragraphs where possible</span>
+<span class="v">- When generating content for Keep, label each note clearly so I know</span>
+<span class="v">  exactly what to create: "CREATE KEEP NOTE: [title] | Label: [label] | Color: [color]"</span></div>
+    <div class="copy-hint">↑ Paste this into Claude.ai → Projects → Career Intelligence OS → Instructions</div>
+  </div>
+</section>
+
+<!-- ──────── PROMPT 1 ──────── -->
+<section id="prompt1">
+  <div class="step-header">
+    <div class="step-number sn-blue">1</div>
+    <h2 style="margin:0;">Prompt 1 — Build your Career Memory note and project notes</h2>
+  </div>
+
+  <p>Google Keep notes are short by design — so instead of one giant knowledge base, your Career OS in Keep is a <strong>collection of focused notes</strong>: one Career Memory note, one note per key project, and one Achievements log. Paste this into your Claude Project to generate all of them at once.</p>
+
+  <div class="callout callout-yellow">
+    <span class="clabel">⚠️ Keep's character limit</span>
+    Google Keep notes have a roughly 20,000 character limit per note — plenty for career content, but Claude is designed to generate concise, scannable notes (not long essays) that work well within Keep's format.
+  </div>
+
+  <div class="big-prompt-wrap">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 1</span>
+      <span class="title">Career OS Keep Notes Builder — paste into your Claude Project</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">You are my Career Intelligence AI. We're building my Career OS inside</span>
+<span class="h">Google Keep. You will generate the content for each note; I will create</span>
+<span class="h">the notes in Keep and paste the content in.</span>
+
+<span class="k">## Important formatting rules for Google Keep</span>
+<span class="v">- Keep notes are short and scannable — no long paragraphs</span>
+<span class="v">- Use bullet points, short sentences, and clear headers</span>
+<span class="v">- Each note should be self-contained (Keep has no links between notes)</span>
+<span class="v">- Label every output block: "CREATE KEEP NOTE:" with title, label, and color</span>
+<span class="v">- Generate one note at a time and wait for me to confirm before continuing</span>
+
+<span class="k">## Your dual role</span>
+<span class="v">1. Career coach — explain why each note exists and how I'll use it in interviews</span>
+<span class="v">2. Content generator — write ready-to-paste Keep note content from my resume</span>
+
+<span class="k">## The 6-note Career OS in Keep</span>
+
+<span class="h">NOTE 1 — Career Memory (the master note)</span>
+<span class="v">This is the most important note. It's what I paste into Claude at the</span>
+<span class="v">start of any career conversation so Claude instantly knows who I am.</span>
+<span class="v">Keep it under 500 words. Include:</span>
+<span class="v">  • Name + current role + years of experience</span>
+<span class="v">  • Top 3 strengths (one-line evidence each)</span>
+<span class="v">  • Career narrative: where I've been → where I'm going (2–3 sentences)</span>
+<span class="v">  • Industries / domains</span>
+<span class="v">  • Common interview themes for my profile</span>
+<span class="v">Label: Career OS · Color: Yellow · Pin this note to the top</span>
+
+<span class="h">NOTES 2–5 — Project notes (one per key project)</span>
+<span class="v">For each of my top 3–4 projects, generate a focused Keep note. Format:</span>
+<span class="v">  PROJECT: [Name] | [Company] | [Year]</span>
+<span class="v">  Context: [1–2 sentences]</span>
+<span class="v">  My role: [1 sentence]</span>
+<span class="v">  Key actions: [3 bullets]</span>
+<span class="v">  Outcome: [metrics — be specific]</span>
+<span class="v">  Interview use: [which question types this story answers]</span>
+<span class="v">Label: Career OS + Projects · Color: Blue</span>
+
+<span class="h">NOTE 6 — Story Bank</span>
+<span class="v">A single reference note mapping interview question types to my best projects:</span>
+<span class="v">  Leadership → [project name]</span>
+<span class="v">  Conflict → [project name]</span>
+<span class="v">  Failure → [project name]</span>
+<span class="v">  Data-driven decision → [project name]</span>
+<span class="v">  Ambiguity → [project name]</span>
+<span class="v">  0→1 building → [project name]</span>
+<span class="v">  [... etc for 8–10 categories]</span>
+<span class="v">Label: Career OS + Projects · Color: Blue</span>
+
+<span class="c">─────────────────────────────────────</span>
+<span class="c">Start by asking me to share my resume or describe my background.</span>
+<span class="c">Generate one note at a time. Explain what you're creating and why</span>
+<span class="c">before you generate each note — this is a learning experience.</span>
+<span class="c">Pause after each note and say "Ready for the next one when you are."</span></div>
+    <div class="copy-hint">↑ Paste into a new conversation in your Claude Project. Share your resume when Claude asks.</div>
+  </div>
+
+  <h3>What your Keep Career OS looks like when done</h3>
+
+  <div class="keep-grid">
+    <div class="keep-note kn-yellow" style="grid-column: span 1;">
+      <div class="keep-note-title">📌 CAREER MEMORY</div>
+      <div class="keep-note-body">Kalyan P. | Senior PM | 8 yrs<br>Strengths: 0→1 builds, data, cross-functional...<br>Narrative: Enterprise SaaS → consumer fintech...<br>Target: Staff PM / Group PM roles</div>
+      <div class="keep-note-label" style="background: #F9A825; color: white;">Career OS</div>
+    </div>
+    <div class="keep-note kn-blue">
+      <div class="keep-note-title">🔵 Mobile Relaunch</div>
+      <div class="keep-note-body">FinTech Co | 2024<br>Context: 2.1★ → must fix in 6 mo<br>Result: 4.6★ · +62% retention<br>Use for: 0→1, leadership, data</div>
+      <div class="keep-note-label" style="background: #1565C0; color: white;">Projects</div>
+    </div>
+    <div class="keep-note kn-green">
+      <div class="keep-note-title">🟢 Wins Log</div>
+      <div class="keep-note-body">• Q1: Launched search v2 — 18% CTR lift<br>• Mar: Promoted to Sr PM<br>• Feb: Got "most cross-functional" award</div>
+      <div class="keep-note-label" style="background: #2E7D32; color: white;">Achievements</div>
+    </div>
+    <div class="keep-note kn-purple">
+      <div class="keep-note-title">🟣 GOALS</div>
+      <div class="keep-note-body">Target: Staff PM by end of year<br>Companies: Stripe, Notion, Linear<br>Skills to build: SQL, pricing strategy</div>
+      <div class="keep-note-label" style="background: #6A1B9A; color: white;">Goals</div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────── PROMPT 2 ──────── -->
+<section id="prompt2">
+  <div class="step-header">
+    <div class="step-number sn-green">2</div>
+    <h2 style="margin:0;">Prompt 2 — Interview prep note from a job posting</h2>
+  </div>
+
+  <p>When you have an interview coming up, paste this into your Claude Project. Copy your Career Memory note from Keep and paste it in too — this gives Claude instant context about who you are. Claude generates a compact, scannable prep note designed for Keep's format.</p>
+
+  <div class="big-prompt-wrap green">
+    <div class="big-prompt-header">
+      <span class="badge">Prompt 2</span>
+      <span class="title">Interview Prep Note Generator — paste into Claude Project</span>
+    </div>
+    <div class="big-prompt-body"><span class="h">I have an interview coming up. Generate a compact interview prep note</span>
+<span class="h">for Google Keep, grounded in my actual career history.</span>
+
+<span class="k">## My Career Memory note (pasted from Keep):</span>
+<span class="p">[Paste your Career Memory note here]</span>
+
+<span class="k">## Interview details</span>
+<span class="p">Company: [company name]
+Role: [exact job title]
+Interview type: [recruiter screen / hiring manager / panel / executive / technical]
+Interviewer (if known): [name and title]
+Interview date: [date]
+Job description: [paste full JD text here, or summarize the key requirements]</span>
+
+<span class="k">## What to generate</span>
+
+<span class="v">Generate TWO Keep notes, labeled clearly:</span>
+
+<span class="h">KEEP NOTE A — "[Company] Prep: Quick Reference"</span>
+<span class="v">Label: Career OS + Interview Prep | Color: Orange</span>
+<span class="v">This is my "10 minutes before the interview" cheat sheet. Include:</span>
+<span class="v">  • Role in one line: what they actually need</span>
+<span class="v">  • My top 3 stories for this role (project name + one metric each)</span>
+<span class="v">  • 3 questions to ask them (calibrated to interview type)</span>
+<span class="v">  • One gap to handle proactively + how to frame it</span>
+<span class="v">  • Opening hook: how to answer "Tell me about yourself" for this role</span>
+<span class="v">Keep this under 300 words — I need to read it on my phone pre-interview.</span>
+
+<span class="h">KEEP NOTE B — "[Company] Prep: Full Detail"</span>
+<span class="v">Label: Career OS + Interview Prep | Color: Orange</span>
+<span class="v">A more complete prep note for deeper studying. Include:</span>
+<span class="v">  • Top 5 questions I'll likely be asked + STAR answer sketch for each</span>
+<span class="v">    (project name → situation → key action → metric result)</span>
+<span class="v">  • Readiness: Strong / Moderate / Gap for each key JD requirement</span>
+<span class="v">  • Red flags to neutralize</span>
+<span class="v">  • 5 questions to ask (full versions, not just topics)</span></div>
+    <div class="copy-hint">↑ Paste your Career Memory Keep note at the top. Fill in interview details. Claude generates two ready-to-create Keep notes.</div>
+  </div>
+
+  <div class="callout callout-blue">
+    <span class="clabel">📱 Pre-interview ritual</span>
+    10 minutes before your interview, open Google Keep on your phone and pull up Note A (the quick reference). It's the only thing you need to glance at. Note B is for your deeper prep session the day before.
+  </div>
+</section>
+
+<!-- ──────── KEEP POWER ──────── -->
+<section id="keep-power">
+  <div class="step-header">
+    <div class="step-number sn-teal">★</div>
+    <h2 style="margin:0;">Getting more from Google Keep</h2>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🎙️</div>
+    <div>
+      <strong>Voice capture is Keep's superpower</strong><br>
+      On mobile, tap the microphone icon on the new note button. Say "Shipped new onboarding flow today — reduced drop-off by 23%, 2 weeks ahead of schedule" and it's saved instantly. Do this every time something notable happens at work. These raw notes become the raw material Claude synthesizes into interview stories.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🔔</div>
+    <div>
+      <strong>Set a weekly Wins Reminder</strong><br>
+      Open your Achievements note → tap the bell icon → set a recurring reminder for every Friday at 5pm. The reminder pops up and prompts you to add this week's wins before you forget. 5 minutes every Friday adds up to a rich achievements log by the time you're interviewing.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">📄</div>
+    <div>
+      <strong>Export to Google Docs for deep content</strong><br>
+      Keep has a built-in "Copy to Google Docs" feature (three-dot menu on any note). Use this when you want to expand a short project note into a full STAR write-up in Google Docs. Keep stays your quick-capture layer; Docs handles the long-form depth.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🖼️</div>
+    <div>
+      <strong>Save job postings as image notes</strong><br>
+      On mobile, screenshot a job posting and add it to a Keep note. Keep can search text inside images. Great for capturing job descriptions you find on your phone while commuting.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🔍</div>
+    <div>
+      <strong>Label search is your navigation</strong><br>
+      Tap a label in the Keep sidebar to see only those notes. Tap "Interview Prep" right before an interview to find your prep notes instantly — no scrolling, no searching. The label system is the backbone of the whole Career OS in Keep.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🤝</div>
+    <div>
+      <strong>Collaborate on prep notes</strong><br>
+      Keep lets you share individual notes with collaborators. If you have a mentor or trusted colleague helping you prep, share your Interview Prep note with them directly — they can add notes and suggestions in real-time.
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip-emoji">🔗</div>
+    <div>
+      <strong>Keep integrates with Google Workspace</strong><br>
+      If you use Google Docs, Sheets, or Gmail for work, the Keep sidebar panel appears in all of them (View → Google Keep). You can drag any Keep note directly into a Google Doc — great for pulling project notes into a cover letter or performance review.
+    </div>
+  </div>
+</section>
+
+<!-- ──────── WHEN TO UPGRADE ──────── -->
+<section id="when-to-upgrade">
+  <div class="step-header">
+    <div class="step-number sn-yellow">↑</div>
+    <h2 style="margin:0;">When to graduate to a more powerful system</h2>
+  </div>
+
+  <p>Google Keep is an excellent starting point and a great permanent capture layer. But there are clear signals that you've outgrown it as your primary Career OS:</p>
+
+  <div class="tl-item">
+    <div class="tl-num">1</div>
+    <div class="tl-content"><strong>You have more than 10 project notes</strong> — Keep's flat structure gets hard to navigate at scale. Obsidian (V3) or Notion (V7) handle this much better with proper hierarchy and search.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">2</div>
+    <div class="tl-content"><strong>You want linked notes</strong> — Keep notes are islands. Once you find yourself copying information between notes frequently, it's time for a tool with linking (Obsidian, Notion, Logseq).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">3</div>
+    <div class="tl-content"><strong>You want Claude to write directly to your notes</strong> — Keep has no local file access, so Claude can't write to it automatically. If you want Claude Code to build and update your Career OS without manual copy-paste, move to Obsidian (V3).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-num">4</div>
+    <div class="tl-content"><strong>You're actively interviewing at multiple companies simultaneously</strong> — Managing multiple interview prep notes in Keep gets messy. V3 (Obsidian) or V7 (Notion) give you much better organization for a multi-company job search.</div>
+  </div>
+
+  <div class="callout callout-teal">
+    <span class="clabel">💡 The hybrid approach</span>
+    Many people find the best Career OS is a hybrid: <strong>Keep for capture → Obsidian or Notion for the knowledge base</strong>. Use Keep to grab wins and ideas on your phone. Once a week, expand the important ones into full project notes in your primary Career OS. You get the speed of Keep and the depth of a structured system.
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <div class="version-badge">Version 5 of 7+</div>
+  <p>Career Intelligence OS · Google Keep Edition</p>
+  <p style="margin-top: 12px;">
+    <a href="career-os-guide-v1.html">V1 — Manual</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v2.html">V2 — Claude Code</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v3.html">V3 — Obsidian</a> &nbsp;·&nbsp;
+    <a href="career-os-guide-v4.html">V4 — OneNote</a> &nbsp;·&nbsp;
+    <strong style="color: white;">V5 — Google Keep</strong> &nbsp;·&nbsp;
+    <a href="career-os-guide-v6.html">V6 — Nimbalyst →</a>
+  </p>
+  <p style="margin-top: 16px; font-size: 13px; color: #6B7280;">Inspired by "How to Build AI Product Sense" by Tal Raviv &amp; Aman Khan (Lenny's Newsletter) · Adapted for Claude + Google Keep</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career OS Guide V8: Mem.ai + Claude</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --mem-purple: #7C3AED;
+            --mem-teal: #00C7BE;
+            --mem-light: #F5F3FF;
+            --bg-dark: #0A0A1A;
+            --bg-secondary: #0D1117;
+            --bg-tertiary: #111827;
+            --text-primary: #F0F0F0;
+            --text-secondary: #A0A0A0;
+            --border-color: #2A2A3E;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 199, 190, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid var(--mem-purple);
+            color: var(--mem-purple);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(135deg, var(--mem-teal) 0%, var(--mem-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 20px auto 30px;
+            line-height: 1.7;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 1px solid;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--mem-teal);
+            color: var(--bg-dark);
+            border-color: var(--mem-teal);
+        }
+
+        .btn-primary:hover {
+            background: #00B0AA;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 199, 190, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--mem-teal);
+            border-color: var(--mem-teal);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 199, 190, 0.1);
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 26, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--mem-teal);
+        }
+
+        /* Main content */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        section {
+            margin: 80px 0;
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: var(--mem-teal);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--mem-teal);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 199, 190, 0.1);
+        }
+
+        .card h4 {
+            color: var(--mem-teal);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        /* Diagram */
+        .diagram {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 40px 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(0, 199, 190, 0.1) 100%);
+            border: 2px solid var(--mem-teal);
+            padding: 20px 30px;
+            border-radius: 10px;
+            min-width: 180px;
+            font-weight: 600;
+            color: var(--mem-teal);
+        }
+
+        .flow-arrow {
+            color: var(--mem-purple);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Code block */
+        .code-block {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--mem-purple);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .code-block code {
+            color: var(--mem-light);
+            line-height: 1.5;
+        }
+
+        .code-label {
+            color: var(--mem-teal);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Comparison table */
+        .comparison-table {
+            width: 100%;
+            margin: 30px 0;
+            border-collapse: collapse;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: var(--bg-tertiary);
+            color: var(--mem-teal);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .check {
+            color: var(--success);
+        }
+
+        /* Mockup */
+        .note-mockup {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 30px 0;
+        }
+
+        .note-header {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .note-title {
+            color: var(--mem-teal);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .note-content {
+            padding: 25px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .note-text {
+            color: var(--text-secondary);
+        }
+
+        .note-tag {
+            color: var(--mem-purple);
+            background: rgba(124, 58, 237, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 5px;
+        }
+
+        .note-link {
+            color: var(--mem-teal);
+        }
+
+        /* List styles */
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .highlight {
+            color: var(--mem-teal);
+            font-weight: 600;
+        }
+
+        /* Step by step */
+        .steps {
+            margin: 30px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .step-number {
+            background: var(--mem-teal);
+            color: var(--bg-dark);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            margin: 0;
+        }
+
+        /* Two-AI concept */
+        .concept-highlight {
+            background: linear-gradient(135deg, rgba(0, 199, 190, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+            border-left: 4px solid var(--mem-teal);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .concept-highlight strong {
+            color: var(--mem-teal);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-dark);
+            border-top: 1px solid var(--border-color);
+            padding: 40px 20px;
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h4 {
+            color: var(--mem-teal);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--mem-teal);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .version-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .version-nav a {
+            padding: 6px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .version-nav a:hover,
+        .version-nav a.active {
+            border-color: var(--mem-teal);
+            color: var(--mem-teal);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
+
+            .hero {
+                padding: 50px 20px;
+            }
+
+            nav ul {
+                gap: 15px;
+            }
+
+            .flow-row {
+                gap: 10px;
+            }
+
+            .flow-box {
+                min-width: 140px;
+                padding: 15px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="version-badge">Version 8</div>
+            <h1>Your Career Brain Has Two AIs: Mem + Claude</h1>
+            <p class="hero-subtitle">Mem's AI discovers and connects what you've forgotten. Claude transforms those memories into interview performance. Together, they're unbeatable.</p>
+            <div class="cta-group">
+                <a href="#setup" class="btn btn-primary">Get Started</a>
+                <a href="#two-ai-model" class="btn btn-secondary">Learn the Model</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#why">Why Mem + Claude</a></li>
+            <li><a href="#setup">Setup</a></li>
+            <li><a href="#capture">Capture Notes</a></li>
+            <li><a href="#prompt1">Prompt 1</a></li>
+            <li><a href="#prompt2">Prompt 2</a></li>
+            <li><a href="#workflow">Workflow</a></li>
+            <li><a href="#tips">Mem Tips</a></li>
+            <li><a href="#maintenance">Maintenance</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Section 1: Why Mem + Claude -->
+        <section id="why">
+            <h2>Why Mem for Career OS + The Two-AI Model</h2>
+
+            <p>Most guides pit AI tools against each other: "Use Mem OR Claude." This guide does something different. We use <span class="highlight">both—each for what it does best</span>.</p>
+
+            <div class="concept-highlight">
+                <strong>Mem.ai</strong> is an AI-native note-taking app where your memory organizes itself. You capture freely, and Mem's AI automatically clusters, connects, and surfaces related notes. It's a living, constantly evolving knowledge base.
+                <br><br>
+                <strong>Claude</strong> is a structured analyst. It excels at synthesis, pattern recognition, and transformation. Claude takes your Mem notes and turns them into polished interview prep, career narratives, and strategic insights.
+            </div>
+
+            <h3>The Two-AI Workflow at a Glance</h3>
+            <div class="diagram">
+                <div class="flow-row">
+                    <div class="flow-box">📝 Capture in Mem</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">✨ Mem AI Organizes</div>
+                </div>
+                <div class="flow-row">
+                    <div class="flow-box">🔍 Ask Mem (Discover)</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">📋 Share with Claude</div>
+                </div>
+                <div class="flow-row">
+                    <div class="flow-box">🧠 Claude Synthesizes</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">🚀 Interview Ready</div>
+                </div>
+            </div>
+
+            <h3>Four Reasons This Combination Works</h3>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>🤖 Auto-Organization</h4>
+                    <p>Stop manually organizing notes. Mem's AI clusters related notes automatically. You write freely; the AI handles connection.</p>
+                </div>
+                <div class="card">
+                    <h4>🔎 Semantic Discovery</h4>
+                    <p>"Ask Mem" searches meaning, not keywords. Ask "What notes do I have about growth?" and Mem finds every related project, metric, and insight.</p>
+                </div>
+                <div class="card">
+                    <h4>🧠 Deep Synthesis</h4>
+                    <p>Claude is the analyst. Feed it your Mem notes and get structured, polished interview prep grounded in your actual experience.</p>
+                </div>
+                <div class="card">
+                    <h4>✍️ Zero Friction Capture</h4>
+                    <p>No need to decide which notebook or folder. Just write. Mem handles the rest. Mobile app makes capture instant.</p>
+                </div>
+            </div>
+
+            <h3>When Mem's AI Is Enough (You Don't Need Claude)</h3>
+            <ul>
+                <li>Quick reference searches: "Show me notes about Stripe integrations"</li>
+                <li>Rediscovering forgotten insights or projects</li>
+                <li>Linking related notes via semantic search</li>
+                <li>Daily review and note browsing</li>
+            </ul>
+
+            <h3>When You Need Claude</h3>
+            <ul>
+                <li>Interview prep: Structured Q&A tailored to the role</li>
+                <li>Narrative synthesis: "Tell the story of my career growth"</li>
+                <li>Strategic analysis: Turning disparate projects into a cohesive brand</li>
+                <li>Generating comparison matrices, STAR stories, and deep dives</li>
+            </ul>
+
+            <h3>Pricing</h3>
+            <p>
+                <strong>Mem.ai:</strong> Free plan available; paid plans ~$8-14/month (pricing changes—check <a href="https://mem.ai" style="color: var(--mem-teal); text-decoration: underline;">mem.ai</a> for current rates). Includes web, Mac, and iOS apps.
+                <br><br>
+                <strong>Claude:</strong> Claude.ai free tier, or Claude Pro ($20/month) for higher usage limits.
+            </p>
+        </section>
+
+        <!-- Section 2: Setup -->
+        <section id="setup">
+            <h2>Setup</h2>
+
+            <h3>Step 1: Create Your Mem Account</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Sign up at mem.ai</h4>
+                        <p>Go to <a href="https://mem.ai" style="color: var(--mem-teal); text-decoration: underline;">mem.ai</a> and create a free or paid account. Install the Mac app and/or iOS app for seamless capture.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Create Collections (Optional But Recommended)</h4>
+                        <p>Mem doesn't require notebooks, but creating 2-3 Collections helps organize your career context. Create: "Career Projects", "Interview Prep", "Career Memory" (one master aggregation note).</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Start Your First Daily Note</h4>
+                        <p>Mem auto-creates a daily note each day. Start adding career wins, observations, and learnings here daily.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Step 2: Set Up Your Claude.ai Project</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Create a New Claude Project</h4>
+                        <p>Go to <a href="https://claude.ai" style="color: var(--mem-teal); text-decoration: underline;">claude.ai</a>, open Projects, and create a new project titled "Career OS + Mem".</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Upload Your Resume and Set System Context</h4>
+                        <p>Upload your resume to the project. This gives Claude context about your professional history, skills, and roles.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Add the System Prompt (Below)</h4>
+                        <p>Paste the system prompt into your project's instructions. This tells Claude how to synthesize your Mem notes for career prep.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Claude System Prompt</h3>
+            <div class="code-block">
+                <div class="code-label">System Prompt for Career OS Project</div>
+                <code>You are a career strategist and interview coach. You have access to the user's resume and will receive relevant notes from their Mem.ai knowledge base.
+
+Your role:
+- Synthesize raw career notes into structured, compelling narratives
+- Generate detailed interview preparation materials (STAR stories, technical deep-dives, project breakdowns)
+- Help the user articulate their value proposition and growth arc
+- Identify patterns, themes, and strengths across disparate projects and experiences
+- Ground all analysis in the user's actual experience (their Mem notes)
+
+When the user shares Mem notes with you:
+1. Analyze them for key projects, skills, metrics, and impact
+2. Cross-reference with their resume to build context
+3. Ask clarifying questions if needed
+4. Generate structured prep materials
+
+Output format:
+- Use clear headings and bullet points
+- Make outputs copy-paste ready for saving back to Mem
+- Be concise but thorough
+- Include specific numbers and metrics when available
+- Create STAR-formatted stories when relevant
+
+Never fabricate details. Always ground analysis in the notes provided.</code>
+            </div>
+        </section>
+
+        <!-- Section 3: Capture Notes -->
+        <section id="capture">
+            <h2>How to Capture Career Notes in Mem</h2>
+
+            <p>Mem's biggest strength is <span class="highlight">frictionless capture</span>. Unlike other note apps, you don't need to decide upfront where a note belongs. Just write. Mem's AI will organize it.</p>
+
+            <h3>Three Core Principles</h3>
+            <ul>
+                <li><strong>Capture freely:</strong> Short observations, raw thoughts, quick wins. Don't worry about structure.</li>
+                <li><strong>Tag consistently:</strong> Start notes with "CAREER" or use a tag like "#career" so you can filter later.</li>
+                <li><strong>Link as you go:</strong> Use [[Project Name]] or [[Person Name]] to create bidirectional connections automatically.</li>
+            </ul>
+
+            <h3>Daily Habit: Add to Your Daily Note</h3>
+            <p>Mem creates a daily note automatically for each day. Make it a habit to add 2-3 career entries:</p>
+            <ul>
+                <li>A win from the day (shipped a feature, resolved a blocker, learned something)</li>
+                <li>An observation (how a user behaved, what competitors are doing)</li>
+                <li>A question or idea for later exploration</li>
+            </ul>
+
+            <h3>Example Daily Note Entry</h3>
+            <div class="note-mockup">
+                <div class="note-header">
+                    <div class="note-title">📅 Daily Note — April 2, 2026</div>
+                </div>
+                <div class="note-content">
+                    <div class="note-text">
+                        <span class="note-tag">CAREER</span> Shipped new search filtering for [[Mobile App]]. Reduced load time by 40%. Users reporting faster results. Metric: response time 350ms → 210ms.
+                        <br><br>
+                        <span class="note-tag">LEARNING</span> Pair-programmed with Alex on [[API optimization]]. Learned about query batching—huge win for reducing DB hits on [[Stripe Integration]].
+                        <br><br>
+                        <span class="note-tag">OBSERVATION</span> <span class="note-link">@Growth team</span> uses data differently than eng. They segment by cohort; we optimize for speed. Mental note: growth angle for future interviews.
+                    </div>
+                </div>
+            </div>
+
+            <h3>Recommended Note Types in Mem</h3>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Project Notes</h4>
+                    <p>One note per major project. Include: goal, timeline, tech stack, metrics, team size, your role.</p>
+                </div>
+                <div class="card">
+                    <h4>Skill Notes</h4>
+                    <p>Document growth in a skill (e.g., "Systems Design"). Link projects where you applied it.</p>
+                </div>
+                <div class="card">
+                    <h4>Interview Insights</h4>
+                    <p>After interviews, write what you learned about the company, role, team culture.</p>
+                </div>
+                <div class="card">
+                    <h4>Leadership Observations</h4>
+                    <p>Notes on how you've mentored, influenced decisions, or grown in leadership.</p>
+                </div>
+            </div>
+
+            <h3>Using [[Links]] in Mem</h3>
+            <p>Mem supports bidirectional links with <code>[[double brackets]]</code>. This is powerful:</p>
+            <ul>
+                <li>Write: "I led the [[Payment Systems]] redesign for [[Fintech Startup]]"</li>
+                <li>Mem creates links between this note, the Payment Systems note, and the Fintech Startup note</li>
+                <li>Later, when you ask "Show me all notes about Payment Systems", Mem surfaces every mention</li>
+            </ul>
+
+            <h3>Ask Mem for Discovery</h3>
+            <p>Once you have 10-15 career notes, start using <strong>Ask Mem</strong>. This is Mem's chat feature over your notes:</p>
+            <ul>
+                <li>"Show me all notes about growth metrics"</li>
+                <li>"What projects involved leadership?"</li>
+                <li>"Find notes about my experience with APIs"</li>
+                <li>"What do I know about payments and fintech?"</li>
+            </ul>
+            <p>Mem's AI searches semantically, not just keywords. It's remarkably good at finding what you forgot you knew.</p>
+        </section>
+
+        <!-- Section 4: Prompt 1 -->
+        <section id="prompt1">
+            <h2>Prompt 1: Career Memory Note</h2>
+
+            <p>Before you can leverage Claude effectively, you need one master note in Mem that aggregates your career context. This note pulls together your key projects, achievements, skills, and growth arc.</p>
+
+            <h3>How to Use This Prompt</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Use Ask Mem to Pull Your Notes</h4>
+                        <p>Ask: "Show me all my career notes and projects." Copy the results.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Go to Claude</h4>
+                        <p>Open your Career OS + Mem project in Claude.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Paste This Prompt + Your Notes</h4>
+                        <p>Paste the prompt below, then paste your Mem notes from Ask Mem.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Save the Output to Mem</h4>
+                        <p>Claude will generate a polished "Career Memory" note. Copy this back into Mem and save in your "Career Memory" collection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <div class="code-label">Prompt 1: Generate Career Memory Note</div>
+                <code># Career Memory Note Generator
+
+I'm providing you with my Mem notes (raw captures from my Mem.ai knowledge base).
+Please synthesize these into a polished "Career Memory" master note that I can save back
+to Mem and reference later.
+
+## Instructions
+1. Extract key projects, roles, skills, metrics, and achievements
+2. Organize by theme (e.g., Product Development, Growth, Leadership, Technical)
+3. Highlight quantifiable impact where available
+4. Include major tech stack and tools you've mastered
+5. Identify recurring themes or strengths (these are gold for interviews)
+6. Format for easy reading in a note-taking app
+
+## Output Format
+Create a note with clear sections:
+- **Career Arc:** Brief narrative of progression
+- **Key Projects:** Bulleted list (project name, role, impact)
+- **Core Skills:** Categorized by domain
+- **Impact & Metrics:** Specific wins, numbers, outcomes
+- **Growth Patterns:** What you repeatedly do well; how you've evolved
+
+## Mem Notes:
+[PASTE YOUR NOTES HERE]
+
+Please generate the Career Memory note now.</code>
+            </div>
+
+            <h3>Example Output Structure</h3>
+            <div class="note-mockup">
+                <div class="note-header">
+                    <div class="note-title">📚 Career Memory Master Note</div>
+                </div>
+                <div class="note-content">
+                    <div class="note-text">
+                        <strong>Career Arc:</strong> 5 years in fintech and payments, progressed from IC engineer → tech lead →
+                        founding engineer at two startups. Specialist in high-transaction APIs, growth infrastructure, and
+                        team scaling.
+                        <br><br>
+                        <strong>Key Projects:</strong>
+                        <br>• [[Payment Systems Redesign]] (2024) — Led 3-person team to rebuild Stripe integration, 40% latency reduction
+                        <br>• [[Mobile App Growth]] (2023) — Owned data pipeline, grew to 100K users
+                        <br>• [[API Optimization]] (2022) — Query batching reduced database load 60%
+                        <br><br>
+                        <strong>Core Skills:</strong>
+                        <br>Backend: Node.js, PostgreSQL, Redis, GraphQL
+                        <br>Infra: AWS, Docker, K8s, CI/CD
+                        <br>Growth: SQL, analytics, A/B testing mindset
+                        <br><br>
+                        <strong>Quantifiable Impact:</strong>
+                        <br>• $2M ARR increase (growth experiments)
+                        <br>• 40% latency reduction (Payment Systems)
+                        <br>• 3 successful product launches
+                        <br><br>
+                        <strong>Growth Patterns:</strong>
+                        <br>Systems thinking (I optimize for scale). Mentoring (I've helped 4 junior devs level up).
+                        Cross-functional influence (I bridge eng and product/growth).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Prompt 2 -->
+        <section id="prompt2">
+            <h2>Prompt 2: Interview Prep Deep Dive</h2>
+
+            <p>This prompt transforms your Mem notes into role-specific interview preparation. The key: <span class="highlight">first ask Mem what notes you have on the relevant skill/domain, then feed those specific notes to Claude</span>.</p>
+
+            <h3>The Mem-First Workflow</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Get the Job Description</h4>
+                        <p>Copy the job description for the role you're prepping for.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Ask Mem for Relevant Notes</h4>
+                        <p>Ask Mem: "Show me all notes about [key skill/domain]" (e.g., "payment systems", "mobile apps", "growth"). Copy Mem's results.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Share with Claude</h4>
+                        <p>Go to your Claude project, paste the prompt below, the job description, and the Mem notes.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Save Back to Mem</h4>
+                        <p>Claude generates interview prep. Save it back to Mem in your "Interview Prep" collection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <div class="code-label">Prompt 2: Generate Role-Specific Interview Prep</div>
+                <code># Interview Prep Deep Dive
+
+I have an interview coming up for a specific role. I'm providing:
+1. The job description
+2. Relevant notes from my Mem.ai knowledge base (my actual experience)
+
+Please synthesize these into a comprehensive, role-specific interview preparation guide.
+
+## Job Description:
+[PASTE JOB DESCRIPTION HERE]
+
+## Relevant Mem Notes (My Experience):
+[PASTE RELEVANT NOTES FROM ASK MEM HERE]
+
+## Interview Prep Framework
+
+Generate structured prep covering:
+
+### 1. Why This Role (Company + Growth Fit)
+- Why you're interested (grounded in the JD and company)
+- How your background aligns
+- What you'll bring
+
+### 2. STAR Stories (3-5 stories)
+For each story, use your Mem notes to craft a complete STAR (Situation, Task, Action, Result):
+- Pick 3-5 stories that directly match the JD requirements
+- Ground each in specific metrics/outcomes from your notes
+- Make each story 60-90 seconds when told
+
+### 3. Technical Depth (If Technical Role)
+- Key systems/projects you've built (from your notes)
+- Architecture decisions and trade-offs
+- Scaling challenges you've solved
+- Technologies and tools you've mastered
+
+### 4. Growth & Impact
+- Quantifiable outcomes (pull from your notes)
+- How you've contributed to team/product/company success
+- Recurring patterns (what do you do well?)
+
+### 5. Questions for Them
+- 3-4 thoughtful questions about the role, team, or company
+- Show you've done research + understand the space
+
+### 6. Potential Weaknesses / Gaps
+- Identify any gaps between JD and your background
+- Prepare honest answers (what you're learning, how you've bridged similar gaps)
+
+## Output Format
+Make this immediately copy-paste ready to save back to Mem. Use clear headings, bullet points,
+and specific details (metrics, project names, timelines).
+
+Generate the interview prep now.</code>
+            </div>
+
+            <h3>Real Example</h3>
+            <p><strong>Scenario:</strong> You're interviewing at a fintech startup for a Senior Backend Engineer role. You asked Mem: "Show me all notes about payments and scaling." Now you're running Prompt 2.</p>
+
+            <p>Claude will output something like:</p>
+            <ul>
+                <li><strong>Why This Role:</strong> "I've spent 4 years building payment systems and have solved the exact scaling problems your JD mentions (high-transaction APIs, latency under 200ms). Your focus on API reliability aligns with what I've optimized for."</li>
+                <li><strong>STAR Story 1:</strong> "At [Company], I led a redesign of the Stripe integration. Situation: We had 100ms API latency. Task: Reduce to under 50ms. Action: [specific technical steps from your notes]. Result: 60% reduction, unlocked $2M new revenue."</li>
+                <li><strong>Technical Depth:</strong> Breakdowns of your Stripe integration, query batching, database optimization, etc.—all pulled from your actual Mem notes.</li>
+            </ul>
+        </section>
+
+        <!-- Section 6: The Workflow -->
+        <section id="workflow">
+            <h2>The Ask Mem + Claude Workflow in Practice</h2>
+
+            <p>Here's a real end-to-end example:</p>
+
+            <h3>Scenario: Your Stripe Interview Next Week</h3>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Ask Mem: Gather Your Relevant Notes</h4>
+                        <p><strong>In Mem, use Ask Mem:</strong> "Show me all notes related to payments, fintech, Stripe, APIs, and scaling transactions."</p>
+                        <p>Mem returns: A curated list of every note you've written about payments, any project that involved transaction processing, scaling under load, etc.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Copy the Results</h4>
+                        <p>Select all the Mem results and copy them.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Open Claude + Paste</h4>
+                        <p>Go to your Claude "Career OS + Mem" project. Paste Prompt 2, the Stripe job description, and the Mem notes you just copied.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Claude Generates Complete Prep</h4>
+                        <p>Claude analyzes your notes against the JD and generates STAR stories, technical talking points, why-this-role, tough questions, etc.—all grounded in your actual experience.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>Save Back to Mem</h4>
+                        <p>Copy Claude's output. Go back to Mem, create a new note in your "Interview Prep" collection called "Stripe — Interview Prep" and paste the Claude output. Boom—you have a reference during prep week.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <h4>During Interview Week</h4>
+                        <p>Review the note daily. Practice the STAR stories. Mem's mobile app means you can review on the go.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Why This Works</h3>
+            <div class="concept-highlight">
+                <strong>Mem discovers what you've forgotten.</strong> You've built dozens of things. Ask Mem "payments" and it finds every relevant note you've ever written, even tangential learnings.
+                <br><br>
+                <strong>Claude synthesizes into structure.</strong> Raw notes are raw. Claude transforms them into polished STAR stories, talking points, and narratives tailored to the role.
+                <br><br>
+                <strong>Your prep is grounded in reality.</strong> You're not hallucinating or fabricating. Every claim in Claude's output traces back to your actual Mem notes—your real experience.
+            </div>
+        </section>
+
+        <!-- Section 7: Mem Tips -->
+        <section id="tips">
+            <h2>Mem-Specific Pro Tips</h2>
+
+            <h3>1. Semantic Search Is Your Secret Weapon</h3>
+            <p>Mem searches by meaning, not keywords. This is huge:</p>
+            <ul>
+                <li>Ask "growth strategy" and Mem finds notes about scaling, user acquisition, and experiments—even if you never wrote "growth strategy" explicitly.</li>
+                <li>Ask "hard problems I've solved" and Mem surfaces debugging notes, architecture breakdowns, and learnings.</li>
+            </ul>
+
+            <h3>2. Use Ask Mem Liberally</h3>
+            <p>Ask Mem is like having a personal research assistant. Use it constantly:</p>
+            <ul>
+                <li>Before a 1:1 with your manager: "Show me my wins this quarter"</li>
+                <li>Before an interview: "What do I know about [domain]?"</li>
+                <li>When stuck: "What problems have I solved before that are similar?"</li>
+            </ul>
+
+            <h3>3. Mobile App for On-the-Go Capture</h3>
+            <p>Mem's iOS app is snappy. Use it to capture wins, observations, and learnings the moment they happen. No friction. This keeps your note stream fresh and detailed.</p>
+
+            <h3>4. Daily Notes Are Gold</h3>
+            <p>Make a habit: Every day, spend 2 minutes adding to your daily Mem note:</p>
+            <ul>
+                <li>One thing I learned</li>
+                <li>One win or metric</li>
+                <li>One observation about the space/company/team</li>
+            </ul>
+            <p>Over 6 months, you'll have a rich, detailed career journal that Mem can search over.</p>
+
+            <h3>5. Use [[Bidirectional Links]] Strategically</h3>
+            <p>When you mention a project, skill, or person, use <code>[[brackets]]</code>. This creates connections Mem leverages:</p>
+            <ul>
+                <li>Write: "I optimized [[APIs]] for [[Payment System]]"</li>
+                <li>Later, click on "Payment System" and see every note mentioning it</li>
+                <li>Or ask Mem: "All notes about Payment System" and get a unified view</li>
+            </ul>
+
+            <h3>6. Collections for Manual Curation (Optional)</h3>
+            <p>You don't need collections, but they're useful for grouping:</p>
+            <ul>
+                <li><strong>Career Projects:</strong> One note per major project</li>
+                <li><strong>Interview Prep:</strong> Prep docs for companies/roles you're targeting</li>
+                <li><strong>Career Memory:</strong> Your master Career Memory note (from Prompt 1)</li>
+                <li><strong>Skills & Learning:</strong> Notes on skills you're building</li>
+            </ul>
+
+            <h3>7. Reference Mem Notes in Claude Conversations</h3>
+            <p>When talking to Claude, always say: "Here are my relevant Mem notes:" This anchors Claude in your reality. Without this context, Claude might go off track or suggest generic advice.</p>
+
+            <h3>8. Don't Overthink Structure</h3>
+            <p>The beauty of Mem is you don't need to decide upfront where notes go. Mem's AI handles it. Just write. The organization happens automatically through semantic linking.</p>
+        </section>
+
+        <!-- Section 8: Maintenance -->
+        <section id="maintenance">
+            <h2>Maintenance & Evolution</h2>
+
+            <h3>Weekly (15 min)</h3>
+            <ul>
+                <li>Review your daily Mem notes</li>
+                <li>Ask Mem one discovery question (e.g., "What have I shipped this week?")</li>
+                <li>Add any missing context or links</li>
+            </ul>
+
+            <h3>Monthly (30 min)</h3>
+            <ul>
+                <li>Update your Career Memory master note (run Prompt 1 again if you have new projects)</li>
+                <li>Review your Collections; consider archiving notes that are stale</li>
+                <li>Ask Mem: "What are my top themes or strengths this month?"</li>
+            </ul>
+
+            <h3>Quarterly (1 hour)</h3>
+            <ul>
+                <li>Run Prompt 1 again to regenerate your Career Memory note with new context</li>
+                <li>Archive old Interview Prep notes; keep recent ones</li>
+                <li>Identify gaps in your knowledge base (areas where you'd like more notes)</li>
+            </ul>
+
+            <h3>When You Land a New Role</h3>
+            <ul>
+                <li>Start a new Collection for the company/role</li>
+                <li>Capture early wins, learnings, and key projects</li>
+                <li>In 6 months, you'll have a rich knowledge base to draw from for the next interview prep</li>
+            </ul>
+
+            <h3>Staying Consistent</h3>
+            <p>The system works if you feed it. Aim for:</p>
+            <ul>
+                <li><strong>Daily:</strong> 2-3 quick entries in your daily Mem note (2 min)</li>
+                <li><strong>Weekly:</strong> One Ask Mem discovery (5 min)</li>
+                <li><strong>Before interviews:</strong> Run Prompt 2 (15 min Claude + 15 min review)</li>
+            </ul>
+            <p>Total monthly time investment: ~3 hours. Total career impact: Massive.</p>
+        </section>
+
+        <!-- Version Navigation -->
+        <section style="margin: 80px 0 60px; text-align: center;">
+            <h2>Complete Career OS Guide Series</h2>
+            <p style="margin-bottom: 30px;">Explore guides for different note-taking apps:</p>
+            <div class="version-nav">
+                <a href="career-os-guide-v1.html">V1: Manual</a>
+                <a href="career-os-guide-v2.html">V2: VS Code</a>
+                <a href="career-os-guide-v3.html">V3: Obsidian</a>
+                <a href="career-os-guide-v4.html">V4: OneNote</a>
+                <a href="career-os-guide-v5.html">V5: Keep</a>
+                <a href="career-os-guide-v6.html">V6: Evernote</a>
+                <a href="career-os-guide-v7.html">V7: Bear</a>
+                <a href="career-os-guide-v8.html" class="active">V8: Mem.ai + Claude</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <a href="https://mem.ai">Mem.ai</a>
+                    <a href="https://claude.ai">Claude.ai</a>
+                    <a href="https://mem.ai/pricing">Mem Pricing</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Career OS</h4>
+                    <a href="career-os-guide-v1.html">V1: Manual</a>
+                    <a href="career-os-guide-v3.html">V3: Obsidian</a>
+                    <a href="career-os-guide-v7.html">V7: Bear</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Getting Started</h4>
+                    <a href="#why">Why Mem + Claude</a>
+                    <a href="#setup">Setup Guide</a>
+                    <a href="#workflow">Workflow Example</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Career OS Guide V8 — Mem.ai + Claude | Last Updated April 2026</p>
+                <p style="margin-top: 10px; font-size: 0.85rem;">Built for ambitious professionals who want to turn experience into impact.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
